@@ -7,7 +7,7 @@ import { loginSchema } from "../validators/auth.schema";
 
 export const COOKIE_NAME = "admin_token";
 
-const cookieOptions = {
+const cookieOptions = {   
   httpOnly: true,
   secure: env.NODE_ENV === "production",
   sameSite: "lax" as const,
