@@ -21,6 +21,7 @@ import Section from "../../ui/Section";
 import SectionHeading from "../../ui/SectionHeading";
 import { cn } from "@/lib/utils";
 import { fetchCommonIndustries, type IndustryItem } from "@/lib/common-api";
+import { fetchHomeSectionsConfig } from "@/lib/home-api";
 
 const ICON_MAP: Record<string, LucideIcon> = {
   ShoppingCart,
@@ -56,10 +57,28 @@ const tints = [
 
 export default function Industries() {
   const [list, setList] = useState<IndustryItem[]>(STATIC_FALLBACK_INDUSTRIES);
+  const [sectionCfg, setSectionCfg] = useState({
+    label: "Industries",
+    title: "Industries We",
+    highlight: "Serve",
+    description:
+      "From healthcare and education to retail and finance, we build digital solutions tailored to the needs of every sector.",
+  });
   const cardRefs = useRef<(HTMLDivElement | null)[]>([]);
   const shouldReduceMotion = useReducedMotion();
 
   useEffect(() => {
+    fetchHomeSectionsConfig().then((cfg) => {
+      if (cfg?.industriesSection) {
+        const s = cfg.industriesSection;
+        setSectionCfg({
+          label: s.label || "Industries",
+          title: s.title || "Industries We",
+          highlight: s.highlight || "Serve",
+          description: s.description || sectionCfg.description,
+        });
+      }
+    });
     fetchCommonIndustries().then((data) => {
       if (data && data.length > 0) {
         setList(data);
@@ -105,9 +124,13 @@ export default function Industries() {
     <Section id="industries">
       <SectionHeading
         center
-        label="Industries"
-        title={<>Industries We <span className="text-brand">Serve</span></>}
-        text="From healthcare and education to retail and finance, we build digital solutions tailored to the needs of every sector."
+        label={sectionCfg.label}
+        title={
+          <>
+            {sectionCfg.title} <span className="text-brand">{sectionCfg.highlight}</span>
+          </>
+        }
+        text={sectionCfg.description}
       />
 
       <div className="relative mx-auto max-w-4xl space-y-6 pb-12">

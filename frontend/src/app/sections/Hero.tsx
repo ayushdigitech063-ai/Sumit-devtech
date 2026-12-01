@@ -43,15 +43,54 @@ export default function Hero() {
   const [activeStepIndex, setActiveStepIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
   const [statsData, setStatsData] = useState(DEFAULT_STATS);
+  const [heroContent, setHeroContent] = useState({
+    baseHeading: "Everything you need to Grow Digitally",
+    rotatingServices: ROTATING_SERVICES,
+    description:
+      "Fast, beautiful, SEO-ready websites, apps and digital marketing — from startups to enterprises. Fixed pricing, zero ghosting.",
+    primaryButtonText: "Get Free Consultation",
+    primaryButtonLink: "/contact-us",
+    secondaryButtonText: "View Portfolio",
+    secondaryButtonLink: "/project",
+  });
 
-  // Fetch dynamic stats from backend
+  // Fetch dynamic hero content & stats from backend
   useEffect(() => {
     let isMounted = true;
     async function loadHeroStats() {
       try {
         const res = await apiFetch<any>("/home/hero");
-        if (isMounted && res?.data?.stats && Array.isArray(res.data.stats) && res.data.stats.length > 0) {
-          setStatsData(res.data.stats);
+        const d = res?.data;
+        if (isMounted && d) {
+          if (Array.isArray(d.stats) && d.stats.length > 0) {
+            setStatsData(d.stats);
+          }
+          const sh = d.serviceHighlights;
+          const highlights = sh
+            ? [
+                sh.development || ROTATING_SERVICES[0],
+                sh.appDevelopment || ROTATING_SERVICES[1],
+                sh.seo || ROTATING_SERVICES[2],
+                sh.marketing || ROTATING_SERVICES[3],
+              ]
+            : ROTATING_SERVICES;
+          setHeroContent({
+            baseHeading: d.baseHeading || "Everything you need to Grow Digitally",
+            rotatingServices: highlights,
+            description:
+              d.description ||
+              "Fast, beautiful, SEO-ready websites, apps and digital marketing — from startups to enterprises. Fixed pricing, zero ghosting.",
+            primaryButtonText: d.primaryButtonText || "Get Free Consultation",
+            primaryButtonLink:
+              d.primaryButtonLink && !d.primaryButtonLink.startsWith("#")
+                ? d.primaryButtonLink
+                : "/contact-us",
+            secondaryButtonText: d.secondaryButtonText || "View Portfolio",
+            secondaryButtonLink:
+              d.secondaryButtonLink && !d.secondaryButtonLink.startsWith("#")
+                ? d.secondaryButtonLink
+                : "/project",
+          });
         }
       } catch {
         // Silently use defaults if offline / not loaded
@@ -124,8 +163,8 @@ export default function Hero() {
             {/* Dynamic Word Reveal Heading */}
             <div className="w-full">
               <WordReveal
-                text="Everything you need to Grow Digitally"
-                dynamicTexts={ROTATING_SERVICES}
+                text={heroContent.baseHeading}
+                dynamicTexts={heroContent.rotatingServices}
                 activeIndex={activeStepIndex}
                 className="text-2xl sm:text-4xl md:text-[2.75rem] lg:text-[3rem] leading-[1.14]"
                 highlightClassName="text-accent"
@@ -134,25 +173,24 @@ export default function Hero() {
 
             {/* Sub-headline description */}
             <p className="mt-3.5 sm:mt-5 mb-5 sm:mb-7 max-w-xl text-sm sm:text-base md:text-lg font-normal leading-relaxed text-white/75">
-              Fast, beautiful, SEO-ready websites, apps and digital marketing —
-              from startups to enterprises. Fixed pricing, zero ghosting.
+              {heroContent.description}
             </p>
 
             {/* Primary Action Buttons */}
             <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2.5 sm:gap-4">
               <Button 
-                href="/contact-us"
+                href={heroContent.primaryButtonLink}
                 className="group px-4 py-2.5 sm:px-6 sm:py-3 text-xs sm:text-sm font-semibold shadow-lg shadow-accent/25 hover:shadow-accent/40 transition-all duration-300 whitespace-nowrap"
               >
-                <span>Get Free Consultation</span>
+                <span>{heroContent.primaryButtonText}</span>
                 <ArrowRight size={16} className="transition-transform group-hover:translate-x-1" />
               </Button>
               <Button 
-                href="/project" 
+                href={heroContent.secondaryButtonLink} 
                 variant="outline" 
                 className="border-white/25 px-4 py-2.5 sm:px-6 sm:py-3 text-xs sm:text-sm font-medium text-white hover:bg-white/10 whitespace-nowrap"
               >
-                View Portfolio
+                {heroContent.secondaryButtonText}
               </Button>
             </div>
 

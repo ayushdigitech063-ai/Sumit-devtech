@@ -6,6 +6,7 @@ import Section from "../../ui/Section";
 import SectionHeading from "../../ui/SectionHeading";
 import { cn } from "@/lib/utils";
 import { fetchCommonTechnologies, type TechnologyItem } from "@/lib/common-api";
+import { fetchHomeSectionsConfig } from "@/lib/home-api";
 
 const STATIC_TABS = [
   {
@@ -56,8 +57,26 @@ const STATIC_TABS = [
 export default function Technology() {
   const [tabs, setTabs] = useState<{ label: string; items: { name: string; icon?: string }[] }[]>(STATIC_TABS);
   const [active, setActive] = useState(0);
+  const [sectionCfg, setSectionCfg] = useState({
+    label: "Technology",
+    title: "We Work in",
+    highlight: "Technology",
+    description:
+      "Building innovative digital solutions that solve problems, improve efficiency, and power modern businesses.",
+  });
 
   useEffect(() => {
+    fetchHomeSectionsConfig().then((cfg) => {
+      if (cfg?.technologySection) {
+        const t = cfg.technologySection;
+        setSectionCfg({
+          label: t.label || "Technology",
+          title: t.title || "We Work in",
+          highlight: t.highlight || "Technology",
+          description: t.description || sectionCfg.description,
+        });
+      }
+    });
     fetchCommonTechnologies().then((items) => {
       if (items && items.length > 0) {
         const grouped: { [category: string]: { name: string; icon?: string }[] } = {};
@@ -86,9 +105,13 @@ export default function Technology() {
     <Section id="technology">
       <SectionHeading
         center
-        label="Technology"
-        title={<>We Work in <span className="text-brand">Technology</span></>}
-        text="Building innovative digital solutions that solve problems, improve efficiency, and power modern businesses."
+        label={sectionCfg.label}
+        title={
+          <>
+            {sectionCfg.title} <span className="text-brand">{sectionCfg.highlight}</span>
+          </>
+        }
+        text={sectionCfg.description}
       />
 
       <div className="mb-10 flex flex-wrap justify-center gap-3">

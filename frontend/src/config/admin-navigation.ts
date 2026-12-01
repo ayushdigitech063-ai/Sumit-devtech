@@ -1,5 +1,6 @@
 import {
   LayoutDashboard,
+  Home,
   Inbox,
   FolderKanban,
   FileText,
@@ -26,6 +27,7 @@ export interface AdminNavItem {
 
 export const adminNav: AdminNavItem[] = [
   { label: "Dashboard", href: "/admin", icon: LayoutDashboard },
+  { label: "Home Page", href: "/admin/home", icon: Home },
   {
     label: "Dynamic Services",
     icon: Layers,

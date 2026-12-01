@@ -7,6 +7,7 @@ import SectionHeading from "../../ui/SectionHeading";
 import Reveal from "../../animation/Reveal";
 import Button from "../../ui/Button";
 import { fetchTestimonials } from "@/lib/testimonials-api";
+import { fetchHomeSectionsConfig } from "@/lib/home-api";
 
 const DEFAULT_TESTIMONIALS = [
   {
@@ -63,8 +64,21 @@ function Stars({ rating = 5 }: { rating?: number }) {
 
 export default function Testimonials() {
   const [items, setItems] = useState<any[]>(DEFAULT_TESTIMONIALS);
+  const [sectionCfg, setSectionCfg] = useState({
+    label: "Verified Client Stories",
+    title: "What Founders Say About",
+    highlight: "Sumit DevTech",
+    description:
+      "Real results, genuine feedback, and long-term partnerships built with businesses across India and globally.",
+    buttonText: "View All 120+ Reviews",
+  });
 
   useEffect(() => {
+    fetchHomeSectionsConfig().then((cfg) => {
+      if (cfg?.testimonialsSection) {
+        setSectionCfg((prev) => ({ ...prev, ...cfg.testimonialsSection }));
+      }
+    });
     async function loadLiveTestimonials() {
       try {
         const live = await fetchTestimonials();
@@ -104,13 +118,13 @@ export default function Testimonials() {
         <div className="flex flex-col md:flex-row md:items-end md:justify-between mb-12 sm:mb-16 gap-6">
           <div>
             <span className="text-xs font-bold uppercase tracking-wider text-orange-500">
-              Verified Client Stories
+              {sectionCfg.label}
             </span>
             <h2 className="text-3xl sm:text-4xl md:text-5xl font-black text-slate-900 mt-2 font-heading tracking-tight">
-              What Founders Say About <span className="text-brand">Sumit DevTech</span>
+              {sectionCfg.title} <span className="text-brand">{sectionCfg.highlight}</span>
             </h2>
             <p className="text-slate-600 text-sm sm:text-base mt-3 max-w-xl">
-              Real results, genuine feedback, and long-term partnerships built with businesses across India and globally.
+              {sectionCfg.description}
             </p>
           </div>
 
@@ -119,7 +133,7 @@ export default function Testimonials() {
               href="/testimonial"
               className="inline-flex items-center gap-2 rounded-xl bg-dark px-5 py-3 text-xs sm:text-sm font-semibold text-white shadow-xs hover:bg-black transition"
             >
-              <span>View All 120+ Reviews</span>
+              <span>{sectionCfg.buttonText}</span>
               <ExternalLink size={15} />
             </Link>
           </div>

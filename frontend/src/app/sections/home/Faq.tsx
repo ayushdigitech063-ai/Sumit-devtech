@@ -9,6 +9,7 @@ import Reveal from "../../animation/Reveal";
 import Button from "../../ui/Button";
 import { cn } from "@/lib/utils";
 import { fetchCommonFaqs, type FaqItem } from "@/lib/common-api";
+import { fetchHomeSectionsConfig } from "@/lib/home-api";
 
 const STATIC_FALLBACK_FAQS: FaqItem[] = [
   { question: "How much does a website cost?", answer: "Website cost depends on the scope and complexity - a high-conversion business site starts differently from a full-scale eCommerce storefront or a custom React web application. We provide detailed, itemized proposals with zero hidden costs. We believe in 100% transparent, value-driven pricing." },
@@ -20,8 +21,29 @@ const STATIC_FALLBACK_FAQS: FaqItem[] = [
 export default function Faq() {
   const [faqs, setFaqs] = useState<FaqItem[]>(STATIC_FALLBACK_FAQS);
   const [open, setOpen] = useState(0);
+  const [sectionCfg, setSectionCfg] = useState({
+    label: "FAQ's",
+    title: "Frequently Asked",
+    highlight: "Questions",
+    description:
+      "Everything you need to know about our development process, milestone deliveries, and post-launch support.",
+    imageUrl: "https://sumitdevtech.com/assets/images/sdt-faq-tech-team.jpg",
+    badgeText: "Clear Answers",
+    cardTitle: "Have More Questions?",
+    cardSubtitle: "Directly discuss your tech & timeline with our developers.",
+    buttonText: "Book Free 1-on-1 Consultation",
+  });
 
   useEffect(() => {
+    fetchHomeSectionsConfig().then((cfg) => {
+      if (cfg?.faqSection) {
+        setSectionCfg((prev) => ({
+          ...prev,
+          ...cfg.faqSection,
+          imageUrl: cfg.faqSection.imageUrl || prev.imageUrl,
+        }));
+      }
+    });
     fetchCommonFaqs().then((data) => {
       if (data && data.length > 0) {
         setFaqs(data);
@@ -55,7 +77,7 @@ export default function Faq() {
           <Reveal className="lg:sticky lg:top-28">
             <div className="relative overflow-hidden rounded-32px" style={{ aspectRatio: "4 / 4.4" }}>
               <Image
-                src="https://sumitdevtech.com/assets/images/sdt-faq-tech-team.jpg"
+                src={sectionCfg.imageUrl}
                 alt="Sumit DevTech senior software and design team"
                 fill
                 sizes="(min-width:1024px) 480px, 90vw"
@@ -63,14 +85,14 @@ export default function Faq() {
               />
               <div className="absolute inset-0 bg-gradient-to-t from-dark/80 via-transparent" />
               <div className="absolute left-4 top-4 rounded-2xl bg-white px-4 py-2 text-sm font-bold">
-                Clear Answers
+                {sectionCfg.badgeText}
               </div>
               <div className="absolute bottom-6 left-6 right-6 text-white">
-                <p className="text-xl font-bold">Have More Questions?</p>
-                <p className="text-xs text-white/80 mt-1">Directly discuss your tech & timeline with our developers.</p>
+                <p className="text-xl font-bold">{sectionCfg.cardTitle}</p>
+                <p className="text-xs text-white/80 mt-1">{sectionCfg.cardSubtitle}</p>
                 <div className="mt-4">
                   <Button href="/contact-us" variant="primary">
-                    Book Free 1-on-1 Consultation
+                    {sectionCfg.buttonText}
                   </Button>
                 </div>
               </div>
@@ -79,13 +101,13 @@ export default function Faq() {
 
           <div>
             <SectionHeading
-              label="FAQ's"
+              label={sectionCfg.label}
               title={
                 <>
-                  Frequently Asked <span className="text-brand">Questions</span>
+                  {sectionCfg.title} <span className="text-brand">{sectionCfg.highlight}</span>
                 </>
               }
-              text="Everything you need to know about our development process, milestone deliveries, and post-launch support."
+              text={sectionCfg.description}
             />
 
             <div className="space-y-4">

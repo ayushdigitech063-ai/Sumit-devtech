@@ -1,6 +1,11 @@
+"use client";
+
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import Section from "../../ui/Section";
 import SectionHeading from "../../ui/SectionHeading";
+import { fetchHomeSectionsConfig } from "@/lib/home-api";
+
 const COUNTRIES = [
   { name: "United States", code: "us" },
   { name: "United Kingdom", code: "gb" },
@@ -11,6 +16,21 @@ const COUNTRIES = [
 ];
 
 export default function GlobalClient() {
+  const [sectionCfg, setSectionCfg] = useState({
+    label: "Worldwide",
+    title: "We Serve Clients from",
+    highlight: "All Over the World.",
+    description: "500+ clients from all over the world - some of them are",
+  });
+
+  useEffect(() => {
+    fetchHomeSectionsConfig().then((cfg) => {
+      if (cfg?.globalSection) {
+        setSectionCfg((prev) => ({ ...prev, ...cfg.globalSection }));
+      }
+    });
+  }, []);
+
   // Symmetrically duplicate items for an endless, seamless right-to-left marquee loop (translateX -50%)
   const halfSet = [...COUNTRIES, ...COUNTRIES];
   const marqueeCountries = [...halfSet, ...halfSet];
@@ -23,10 +43,14 @@ export default function GlobalClient() {
 
       <div className="mx-auto w-full max-w-[1200px] px-4 sm:px-6">
         <SectionHeading
-          label="Worldwide"
+          label={sectionCfg.label}
           center={true}
-          title={<>We Serve Clients from <span className="text-brand">All Over the World.</span></>}
-          text="500+ clients from all over the world - some of them are"
+          title={
+            <>
+              {sectionCfg.title} <span className="text-brand">{sectionCfg.highlight}</span>
+            </>
+          }
+          text={sectionCfg.description}
         />
 
         {/* Continuous Right-to-Left Auto-Scrolling Marquee */}

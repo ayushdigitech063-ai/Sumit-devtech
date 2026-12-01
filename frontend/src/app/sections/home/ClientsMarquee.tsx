@@ -5,6 +5,7 @@ import Image from "next/image";
 import Marquee from "../../ui/Marquee";
 import Reveal from "../../animation/Reveal";
 import { fetchPublicClients, type ClientLogoItem } from "@/lib/clients-api";
+import { fetchHomeSectionsConfig } from "@/lib/home-api";
 
 const DEFAULT_CLIENTS = [
   { name: "The Murtiwala", logo: "https://sumitdevtech.com/assets/images/clients/themurtiwala.png" },
@@ -31,8 +32,12 @@ function LogoCard({ name, logo }: { name: string; logo: string }) {
 
 export default function ClientsMarquee() {
   const [list, setList] = useState<{ name: string; logo: string }[]>(DEFAULT_CLIENTS);
+  const [heading, setHeading] = useState("Trusted by 500+ businesses across the world");
 
   useEffect(() => {
+    fetchHomeSectionsConfig().then((cfg) => {
+      if (cfg?.clientsSection?.title) setHeading(cfg.clientsSection.title);
+    });
     fetchPublicClients().then((items) => {
       if (items && items.length > 0) {
         setList(items.map((c) => ({ name: c.name, logo: c.logo })));
@@ -46,7 +51,7 @@ export default function ClientsMarquee() {
     <section className="overflow-hidden py-20 md:py-24 bg-white">
       <Reveal>
         <p className="mb-10 px-6 text-center text-sm font-semibold uppercase tracking-[0.16em] text-muted">
-          Trusted by 500+ businesses across the world
+          {heading}
         </p>
       </Reveal>
       <div className="space-y-4">

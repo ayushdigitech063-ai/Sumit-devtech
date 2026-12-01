@@ -3,6 +3,7 @@ import Section from "../../ui/Section";
 import SectionHeading from "../../ui/SectionHeading";
 import Reveal from "../../animation/Reveal";
 import { fetchTeamMembers } from "@/lib/team-api";
+import { fetchHomeSectionsConfig } from "@/lib/home-api";
 import Button from "@/app/ui/Button";
 
 const DEFAULT_TEAM_MEMBERS = [
@@ -27,7 +28,17 @@ const DEFAULT_TEAM_MEMBERS = [
 ];
 
 export default async function Team() {
-  const dynamicTeam = await fetchTeamMembers(true);
+  const [dynamicTeam, sectionsCfg] = await Promise.all([
+    fetchTeamMembers(true),
+    fetchHomeSectionsConfig(),
+  ]);
+  const teamCfg = sectionsCfg?.teamSection || {
+    label: "Our Team",
+    title: "Meet The Experts Behind",
+    highlight: "Our Success",
+    description:
+      "Our team of passionate developers, managers, and digital strategists work together to deliver innovative solutions that drive real results.",
+  };
   const teamList = dynamicTeam.length > 0 ? dynamicTeam : DEFAULT_TEAM_MEMBERS;
   const displayTeam = teamList.slice(0, 3);
 
@@ -52,14 +63,17 @@ export default async function Team() {
     <Section id="team" light>
       <SectionHeading
         center
-        label="Our Team"
+        label={teamCfg.label || "Our Team"}
         title={
           <>
-            Meet The Experts Behind{" "}
-            <span className="text-brand">Our Success</span>
+            {teamCfg.title || "Meet The Experts Behind"}{" "}
+            <span className="text-brand">{teamCfg.highlight || "Our Success"}</span>
           </>
         }
-        text="Our team of passionate developers, managers, and digital strategists work together to deliver innovative solutions that drive real results."
+        text={
+          teamCfg.description ||
+          "Our team of passionate developers, managers, and digital strategists work together to deliver innovative solutions that drive real results."
+        }
       />
 
       <div className="mx-auto max-w-5xl">

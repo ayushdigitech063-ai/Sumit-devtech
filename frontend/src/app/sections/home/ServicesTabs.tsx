@@ -16,6 +16,7 @@ import {
   Wrench,
 } from "lucide-react";
 import { fetchServices } from "@/lib/services-api";
+import { fetchHomeSectionsConfig } from "@/lib/home-api";
 
 const IMG = "https://sumitdevtech.com/assets/images";
 
@@ -37,6 +38,13 @@ const pad = (n: number) => (n < 10 ? `0${n}` : `${n}`);
 
 export default function ServicesTabs() {
   const [services, setServices] = useState(DEFAULT_SERVICES);
+  const [sectionCfg, setSectionCfg] = useState({
+    label: "Our Services",
+    title: "Smart IT Solutions That Power Your",
+    highlight: "Digital Success.",
+    description:
+      "We started Sumit DevTech with one goal - to help businesses in Jaipur and across India get online properly, not just cheaply.",
+  });
   const [active, setActive] = useState(0);
   const [paused, setPaused] = useState(false);
   const [progress, setProgress] = useState(0);
@@ -46,6 +54,11 @@ export default function ServicesTabs() {
   const total = services.length;
 
   useEffect(() => {
+    fetchHomeSectionsConfig().then((cfg) => {
+      if (cfg?.servicesSection) {
+        setSectionCfg((prev) => ({ ...prev, ...cfg.servicesSection }));
+      }
+    });
     fetchServices()
       .then((data) => {
         if (data && data.length > 0) {
@@ -100,15 +113,15 @@ export default function ServicesTabs() {
     <Section id="services" className="relative overflow-hidden bg-[#f7f6f3] border-t border-line/60 py-16 sm:py-20 font-sans">
       <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
         <SectionHeading
-          label="Our Services"
+          label={sectionCfg.label}
           center={true}
           title={
             <>
-              Smart IT Solutions That Power Your{" "}
-              <span className="text-brand">Digital Success.</span>
+              {sectionCfg.title}{" "}
+              <span className="text-brand">{sectionCfg.highlight}</span>
             </>
           }
-          text="We started Sumit DevTech with one goal - to help businesses in Jaipur and across India get online properly, not just cheaply."
+          text={sectionCfg.description}
         />
 
         {/* TOP: Horizontal Row of Category Pills (Centered & Horizontal) */}

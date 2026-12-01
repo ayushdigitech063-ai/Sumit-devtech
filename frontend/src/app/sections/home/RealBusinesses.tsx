@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
+import { fetchHomeSectionsConfig } from "@/lib/home-api";
 
 interface CaseStudy {
   id: string;
@@ -96,22 +97,53 @@ const CASE_STUDIES: CaseStudy[] = [
 
 export default function RealBusinesses() {
   const [activeIndex, setActiveIndex] = useState(1); // Default center on 02 Healthcare
+  const [studies, setStudies] = useState<CaseStudy[]>(CASE_STUDIES);
+  const [sectionCfg, setSectionCfg] = useState({
+    label: "PROVEN IMPACT",
+    title: "Real businesses.",
+    highlight: "Measurable results.",
+    description:
+      "From ambitious startups to global enterprises, we build scalable software solutions that solve real-world problems.",
+  });
+
+  useEffect(() => {
+    fetchHomeSectionsConfig().then((cfg) => {
+      if (cfg?.realBusinesses) {
+        const rb = cfg.realBusinesses;
+        setSectionCfg({
+          label: rb.label || "PROVEN IMPACT",
+          title: rb.title || "Real businesses.",
+          highlight: rb.highlight || "Measurable results.",
+          description: rb.description || sectionCfg.description,
+        });
+        if (Array.isArray(rb.caseStudies) && rb.caseStudies.length > 0) {
+          setStudies(
+            rb.caseStudies.map((cs, i) => ({
+              ...CASE_STUDIES[i % CASE_STUDIES.length],
+              ...cs,
+              stats: cs.stats?.length ? cs.stats : CASE_STUDIES[i % CASE_STUDIES.length].stats,
+            }))
+          );
+        }
+      }
+    });
+  }, []);
 
   // Smooth auto-scroll continuous loop every 3 seconds
   useEffect(() => {
     const timer = setInterval(() => {
-      setActiveIndex((prev) => (prev + 1) % CASE_STUDIES.length);
+      setActiveIndex((prev) => (prev + 1) % studies.length);
     }, 3000);
 
     return () => clearInterval(timer);
-  }, []);
+  }, [studies.length]);
 
   const handlePrev = () => {
-    setActiveIndex((prev) => (prev === 0 ? CASE_STUDIES.length - 1 : prev - 1));
+    setActiveIndex((prev) => (prev === 0 ? studies.length - 1 : prev - 1));
   };
 
   const handleNext = () => {
-    setActiveIndex((prev) => (prev + 1) % CASE_STUDIES.length);
+    setActiveIndex((prev) => (prev + 1) % studies.length);
   };
 
   return (
@@ -125,16 +157,16 @@ export default function RealBusinesses() {
         <div className="text-center max-w-3xl mx-auto mb-14 sm:mb-16">
           <div className="inline-flex items-center gap-2 text-xs font-bold tracking-[0.2em] text-orange-600 mb-3 uppercase">
             <span className="h-px w-6 bg-orange-500" />
-            <span>PROVEN IMPACT</span>
+            <span>{sectionCfg.label}</span>
             <span className="h-px w-6 bg-orange-500" />
           </div>
 
           <h2 className="font-heading text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-slate-900 leading-tight">
-            Real businesses. <span className="text-orange-500">Measurable results.</span>
+            {sectionCfg.title} <span className="text-orange-500">{sectionCfg.highlight}</span>
           </h2>
 
           <p className="mt-4 text-sm sm:text-base text-slate-500 max-w-xl mx-auto leading-relaxed font-normal font-sans">
-            From ambitious startups to global enterprises, we build scalable software solutions that solve real-world problems.
+            {sectionCfg.description}
           </p>
         </div>
 
@@ -143,11 +175,11 @@ export default function RealBusinesses() {
             Hardware accelerated via CSS transforms & transition
         */}
         <div className="relative mx-auto flex items-center justify-center min-h-[580px] sm:min-h-[640px] [perspective:1400px]">
-          {CASE_STUDIES.map((study, idx) => {
-            const offset = (idx - activeIndex + CASE_STUDIES.length) % CASE_STUDIES.length;
+          {studies.map((study, idx) => {
+            const offset = (idx - activeIndex + studies.length) % studies.length;
             const isCenter = offset === 0;
             const isRight = offset === 1;
-            const isLeft = offset === CASE_STUDIES.length - 1;
+            const isLeft = offset === studies.length - 1;
 
             let xPosition = 0;
             let rotateY = 0;
@@ -311,7 +343,7 @@ export default function RealBusinesses() {
           </button>
 
           <div className="flex items-center gap-1.5">
-            {CASE_STUDIES.map((_, dotIdx) => (
+            {studies.map((_, dotIdx) => (
               <button
                 key={dotIdx}
                 type="button"

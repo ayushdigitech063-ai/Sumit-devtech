@@ -3,6 +3,7 @@ import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import { ArrowUpRight, Building2, ShoppingBag, Laptop, Stethoscope, Factory } from "lucide-react";
 import { fetchProjects } from "@/lib/projects-api";
+import { fetchHomeSectionsConfig } from "@/lib/home-api";
 
 // Default fallback projects if API is not yet loaded
 const DEFAULT_PROJECTS = [
@@ -59,9 +60,21 @@ const DEFAULT_PROJECTS = [
 export default function Projects() {
   const [projectsList, setProjectsList] = useState(DEFAULT_PROJECTS);
   const [activeIndex, setActiveIndex] = useState(0);
+  const [sectionCfg, setSectionCfg] = useState({
+    label: "Our Projects",
+    title: "Explore Our",
+    highlight: "Latest Work",
+    description:
+      "High-converting websites, complex enterprise portals, and SaaS platforms built with cutting-edge performance.",
+  });
 
   // Sync real-time projects updated in Super Admin (/admin/projects)
   useEffect(() => {
+    fetchHomeSectionsConfig().then((cfg) => {
+      if (cfg?.projectsSection) {
+        setSectionCfg((prev) => ({ ...prev, ...cfg.projectsSection }));
+      }
+    });
     async function loadLiveProjects() {
       try {
         const res = await fetchProjects();
@@ -113,13 +126,16 @@ export default function Projects() {
         <div className="flex flex-col items-center text-center mb-12 sm:mb-16 gap-4">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-accent/10 border border-accent/20 text-accent text-xs font-semibold uppercase tracking-wider">
             <span className="w-1.5 h-1.5 rounded-full bg-accent animate-pulse" />
-            <span>Our Projects</span>
+            <span>{sectionCfg.label}</span>
           </div>
           <h2 className="font-heading text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-white leading-tight">
-            Explore Our <span className="text-accent underline decoration-accent/30 underline-offset-8">Latest Work</span>
+            {sectionCfg.title}{" "}
+            <span className="text-accent underline decoration-accent/30 underline-offset-8">
+              {sectionCfg.highlight}
+            </span>
           </h2>
           <p className="text-sm sm:text-base text-zinc-400 max-w-xl mx-auto">
-            High-converting websites, complex enterprise portals, and SaaS platforms built with cutting-edge performance.
+            {sectionCfg.description}
           </p>
 
 
