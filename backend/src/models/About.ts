@@ -28,6 +28,15 @@ const aboutSchema = new Schema(
       url: { type: String, default: "" },
       publicId: { type: String, default: "" },
     },
+    galleryImages: {
+      type: [String],
+      default: [
+        "/images/aboutPage/group_photo_1.png",
+        "/images/aboutPage/group_photo_2.png",
+        "/images/aboutPage/group_photo_3.png",
+        "/images/aboutPage/group_photo_4.png",
+      ],
+    },
     badges: {
       type: [String],
       default: ["Google Partner", "2024 Excellence Award"],

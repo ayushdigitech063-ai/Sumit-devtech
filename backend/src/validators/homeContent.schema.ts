@@ -46,6 +46,7 @@ export const updateAboutSchema = z.object({
   experienceYears: z.string().min(1).max(50).optional(),
   experienceLabel: z.string().min(1).max(150).optional(),
   imageUrl: z.string().max(1000).optional(),
+  galleryImages: z.preprocess(parseJsonField, z.array(z.string())).optional(),
   badges: z.preprocess(parseJsonField, z.array(z.string())).optional(),
   buttonText: z.string().min(1).max(100).optional(),
   buttonLink: z.string().min(1).max(300).optional(),

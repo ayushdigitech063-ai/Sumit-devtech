@@ -105,6 +105,8 @@ export async function updateAbout(req: Request, res: Response, next: NextFunctio
       about.image = { url: uploaded.url, publicId: uploaded.publicId };
     } else if (parsed.data.imageUrl !== undefined) {
       about.image = { url: parsed.data.imageUrl, publicId: "" };
+    } else if (parsed.data.galleryImages && parsed.data.galleryImages.length > 0) {
+      about.image = { url: parsed.data.galleryImages[0], publicId: "" };
     }
 
     const { imageUrl: _ignoredImageUrl, ...restAbout } = parsed.data;
