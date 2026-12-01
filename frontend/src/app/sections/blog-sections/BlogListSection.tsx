@@ -27,7 +27,7 @@ export default function BlogListSection({ posts }: { posts: BlogPost[] }) {
   }, [posts, selectedCategory, searchQuery]);
 
   return (
-    <section className="relative bg-light py-16 md:py-24">
+    <section className="relative bg-gradient-to-b from-[#faf9f6] via-light to-white pt-44 sm:pt-48 md:pt-52 pb-16 md:pb-24">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 opacity-40 bg-[radial-gradient(#0000000a_1px,transparent_1px)] [background-size:24px_24px]"
@@ -59,10 +59,10 @@ export default function BlogListSection({ posts }: { posts: BlogPost[] }) {
                   <button
                     key={category}
                     onClick={() => setSelectedCategory(category)}
-                    className={`rounded-full px-4 py-2 text-xs sm:text-sm font-bold transition-all duration-200 ${
+                    className={`rounded-full px-4 py-2 text-xs sm:text-sm font-bold transition-all duration-200 cursor-pointer ${
                       isActive
-                        ? "bg-dark text-white shadow-md"
-                        : "bg-white border border-line text-muted hover:text-dark hover:border-dark/30"
+                        ? "bg-brand text-white shadow-md shadow-orange-500/20"
+                        : "bg-white border border-line text-muted hover:text-ink hover:border-orange-300"
                     }`}
                   >
                     {category}
@@ -85,7 +85,15 @@ export default function BlogListSection({ posts }: { posts: BlogPost[] }) {
           </div>
 
           {/* Grid of Articles */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8 auto-rows-fr">
+          <div
+            className={`grid gap-6 sm:gap-8 auto-rows-fr ${
+              filteredPosts.length === 1
+                ? "grid-cols-1 max-w-2xl"
+                : filteredPosts.length === 2
+                ? "grid-cols-1 md:grid-cols-2"
+                : "grid-cols-1 md:grid-cols-2 lg:grid-cols-3"
+            }`}
+          >
             <AnimatePresence mode="popLayout">
               {filteredPosts.map((post, idx) => (
                 <motion.article
@@ -103,7 +111,7 @@ export default function BlogListSection({ posts }: { posts: BlogPost[] }) {
                   >
                     <div>
                       {/* Image Preview */}
-                      <div className="relative h-48 w-full rounded-2xl overflow-hidden mb-5">
+                      <div className="relative aspect-[16/10] w-full rounded-2xl overflow-hidden mb-5 bg-slate-100">
                         <Image
                           src={post.coverImage}
                           alt={post.title}
@@ -112,7 +120,7 @@ export default function BlogListSection({ posts }: { posts: BlogPost[] }) {
                           sizes="(max-width: 768px) 100vw, 33vw"
                         />
                         <div className="absolute top-3 left-3 z-10">
-                          <span className="rounded-full bg-dark/80 backdrop-blur-md px-3 py-0.5 text-[11px] font-bold text-white border border-white/10">
+                          <span className="rounded-full bg-white/95 backdrop-blur-md px-3 py-1 text-[11px] font-bold text-slate-900 shadow-sm border border-slate-200/80">
                             {post.category}
                           </span>
                         </div>

@@ -23,8 +23,9 @@ export async function fetchPublicBlogs(params?: { category?: string; search?: st
     if (params?.category && params.category !== "All Articles") q.set("category", params.category);
     if (params?.search) q.set("search", params.search);
 
-    const res = await fetch(`/api/blogs?${q.toString()}`, { cache: "no-store" });
-    const data = await res.json();
+    const res = await fetch(`/api/blogs?${q.toString()}`, { cache: "no-store" }).catch(() => null);
+    if (!res || !res.ok) return { success: false, data: [] };
+    const data = await res.json().catch(() => ({ success: false, data: [] }));
     return data;
   } catch (err: any) {
     return { success: false, data: [] };

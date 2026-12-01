@@ -9,8 +9,9 @@ export interface ClientLogoItem {
 
 export async function fetchPublicClients(): Promise<ClientLogoItem[]> {
   try {
-    const res = await fetch("/api/clients", { cache: "no-store" });
-    const data = await res.json();
+    const res = await fetch("/api/clients", { cache: "no-store" }).catch(() => null);
+    if (!res || !res.ok) return [];
+    const data = await res.json().catch(() => ({}));
     return data.success && Array.isArray(data.data) ? data.data : [];
   } catch {
     return [];

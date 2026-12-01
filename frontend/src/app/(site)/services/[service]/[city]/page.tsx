@@ -44,18 +44,14 @@ import Button from "@/app/ui/Button";
 import ScheduleConsultationButton from "@/app/component/ScheduleConsultationButton";
 import {
   CheckCircle2,
-  Sparkles,
+
   ArrowRight,
   MapPin,
-  Phone,
+ 
   ShieldCheck,
-  Star,
-  Clock,
-  TrendingUp,
+ 
   Award,
-  ChevronRight,
-  HelpCircle,
-  ChevronDown,
+  
 } from "lucide-react";
 
 interface PageProps {

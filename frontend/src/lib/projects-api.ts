@@ -15,8 +15,9 @@ export interface ProjectData {
 export async function fetchProjects(category?: string): Promise<{ success: boolean; data: ProjectData[] }> {
   try {
     const q = category && category !== "all" ? `?category=${encodeURIComponent(category)}` : "";
-    const res = await fetch(`/api/projects${q}`, { cache: "no-store" });
-    const data = await res.json();
+    const res = await fetch(`/api/projects${q}`, { cache: "no-store" }).catch(() => null);
+    if (!res || !res.ok) return { success: false, data: [] };
+    const data = await res.json().catch(() => ({ success: false, data: [] }));
     return data;
   } catch (err: any) {
     return { success: false, data: [] };

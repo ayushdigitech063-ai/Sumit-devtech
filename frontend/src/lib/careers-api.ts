@@ -45,8 +45,9 @@ export interface ApplicationItem {
 // Public: Get Openings
 export async function fetchJobOpenings() {
   try {
-    const res = await fetch("/api/careers/openings", { cache: "no-store" });
-    const data = await res.json();
+    const res = await fetch("/api/careers/openings", { cache: "no-store" }).catch(() => null);
+    if (!res || !res.ok) return { success: false, data: [] };
+    const data = await res.json().catch(() => ({ success: false, data: [] }));
     return data;
   } catch (err) {
     return { success: false, data: [] };

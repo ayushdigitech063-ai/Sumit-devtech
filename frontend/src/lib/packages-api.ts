@@ -17,8 +17,9 @@ export interface PackagePlanItem {
 
 export async function fetchPublicPackages() {
   try {
-    const res = await fetch("/api/packages", { cache: "no-store" });
-    const data = await res.json();
+    const res = await fetch("/api/packages", { cache: "no-store" }).catch(() => null);
+    if (!res || !res.ok) return { success: false, data: [] };
+    const data = await res.json().catch(() => ({ success: false, data: [] }));
     return data;
   } catch (err) {
     return { success: false, data: [] };

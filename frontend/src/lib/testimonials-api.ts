@@ -18,11 +18,12 @@ const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api";
 
 export async function fetchTestimonials(): Promise<TestimonialItem[]> {
   try {
-    const res = await fetch(`${API_BASE}/testimonials`, { cache: "no-store" });
-    if (!res.ok) throw new Error("Failed to load testimonials");
-    return await res.json();
-  } catch (err) {
-    console.error("fetchTestimonials error:", err);
+    const apiBase = typeof window !== "undefined" ? (process.env.NEXT_PUBLIC_API_URL || "/api") : (process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api");
+    const res = await fetch(`${apiBase}/testimonials`, { cache: "no-store" }).catch(() => null);
+    if (!res || !res.ok) return [];
+    const data = await res.json().catch(() => []);
+    return Array.isArray(data) ? data : data.testimonials || [];
+  } catch {
     return [];
   }
 }

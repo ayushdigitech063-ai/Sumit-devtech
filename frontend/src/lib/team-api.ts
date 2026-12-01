@@ -31,9 +31,9 @@ export async function fetchTeamMembers(activeOnly = false): Promise<TeamMemberDa
     const apiBase = getApiBase();
     const res = await fetch(`${apiBase}/team${activeOnly ? "?activeOnly=true" : ""}`, {
       cache: "no-store",
-    });
-    if (!res.ok) return [];
-    const data = await res.json();
+    }).catch(() => null);
+    if (!res || !res.ok) return [];
+    const data = await res.json().catch(() => ({}));
     return data.data || [];
   } catch (error) {
     return [];

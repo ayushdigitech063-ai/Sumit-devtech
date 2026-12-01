@@ -146,12 +146,11 @@ export async function fetchServices(includeInactive = false): Promise<ServiceDat
     const apiBase = getApiBase();
     const res = await fetch(`${apiBase}/services?includeInactive=${includeInactive}`, {
       next: { revalidate: 60 },
-    });
-    if (!res.ok) return [];
-    const data = await res.json();
+    }).catch(() => null);
+    if (!res || !res.ok) return [];
+    const data = await res.json().catch(() => ({}));
     return data.services || [];
-  } catch (error) {
-    console.error("fetchServices error:", error);
+  } catch {
     return [];
   }
 }
@@ -161,12 +160,11 @@ export async function fetchServiceBySlug(slug: string): Promise<ServiceData | nu
     const apiBase = getApiBase();
     const res = await fetch(`${apiBase}/services/${encodeURIComponent(slug.toLowerCase())}`, {
       next: { revalidate: 60 },
-    });
-    if (!res.ok) return null;
-    const data = await res.json();
+    }).catch(() => null);
+    if (!res || !res.ok) return null;
+    const data = await res.json().catch(() => ({}));
     return data.service || null;
-  } catch (error) {
-    console.error("fetchServiceBySlug error:", error);
+  } catch {
     return null;
   }
 }

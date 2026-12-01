@@ -21,44 +21,46 @@ async function getPost(slug: string): Promise<BlogPost | null> {
     const apiBase = getApiBase();
     const res = await fetch(`${apiBase}/blogs/detail/${slug}`, {
       next: { revalidate: 60 },
-    });
-    const result = await res.json();
-    if (result.success && result.data) {
-      const b = result.data;
-      return {
-        id: b._id,
-        slug: b.slug,
-        title: b.title,
-        excerpt: b.excerpt,
-        coverImage: b.coverImage || "/images/projects/case-thumb2.png",
-        category: b.category,
-        readTime: b.readTime || "5 min read",
-        publishedAt: new Date(b.createdAt).toLocaleDateString([], {
-          month: "short",
-          day: "numeric",
-          year: "numeric",
-        }),
-        featured: b.featured,
-        author: {
-          name: b.authorName || "Sumit Kumar",
-          role: b.authorRole || "Lead Solutions Architect",
-          avatar: "/images/team/member-1.png",
-        },
-        tags: b.tags || ["Technology"],
-        content: {
-          introduction: b.excerpt,
-          sections: [
-            {
-              heading: "Overview",
-              paragraphs: [b.content],
-            },
-          ],
-          conclusion: "For customized architectural consultation, contact Sumit DevTech.",
-        },
-      };
+    }).catch(() => null);
+    if (res && res.ok) {
+      const result = await res.json().catch(() => null);
+      if (result?.success && result.data) {
+        const b = result.data;
+        return {
+          id: b._id,
+          slug: b.slug,
+          title: b.title,
+          excerpt: b.excerpt,
+          coverImage: b.coverImage || "/images/projects/case-thumb2.png",
+          category: b.category,
+          readTime: b.readTime || "5 min read",
+          publishedAt: new Date(b.createdAt).toLocaleDateString([], {
+            month: "short",
+            day: "numeric",
+            year: "numeric",
+          }),
+          featured: b.featured,
+          author: {
+            name: b.authorName || "Sumit Kumar",
+            role: b.authorRole || "Lead Solutions Architect",
+            avatar: "/images/team/member-1.png",
+          },
+          tags: b.tags || ["Technology"],
+          content: {
+            introduction: b.excerpt,
+            sections: [
+              {
+                heading: "Overview",
+                paragraphs: [b.content],
+              },
+            ],
+            conclusion: "For customized architectural consultation, contact Sumit DevTech.",
+          },
+        };
+      }
     }
-  } catch (err) {
-    console.error("Failed to fetch blog post from backend:", err);
+  } catch {
+    // fallback to static posts
   }
 
   return fallbackPosts.find((p) => p.slug === slug) || null;
@@ -122,7 +124,17 @@ export default function BlogDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-dark animate-pulse" />}>
+    <Suspense
+      fallback={
+        <div className="min-h-screen bg-white pt-48 pb-16 px-4">
+          <div className="mx-auto max-w-[900px] space-y-6 animate-pulse">
+            <div className="h-4 w-48 rounded bg-slate-200" />
+            <div className="h-10 w-3/4 rounded-xl bg-slate-200" />
+            <div className="h-72 sm:h-96 w-full rounded-3xl bg-slate-100" />
+          </div>
+        </div>
+      }
+    >
       <BlogDetailShell params={params} />
     </Suspense>
   );
