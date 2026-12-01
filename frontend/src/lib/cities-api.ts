@@ -38,10 +38,11 @@ export async function fetchCities(activeOnly = false): Promise<CityLocationData[
     const apiBase = getApiBase();
     const res = await fetch(`${apiBase}/cities${activeOnly ? "?activeOnly=true" : ""}`, {
       next: { revalidate: 60 },
-    });
-    const data = await res.json();
+    }).catch(() => null);
+    if (!res || !res.ok) return [];
+    const data = await res.json().catch(() => ({}));
     return data.cities || [];
-  } catch (error) {
+  } catch {
     return [];
   }
 }
@@ -52,6 +53,7 @@ export async function createCity(payload: Partial<CityLocationData>): Promise<{ 
     const res = await fetch(`${apiBase}/cities`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
+      credentials: "include",
       body: JSON.stringify(payload),
     });
     return await res.json();
@@ -66,6 +68,7 @@ export async function updateCity(id: string, payload: Partial<CityLocationData>)
     const res = await fetch(`${apiBase}/cities/${id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
+      credentials: "include",
       body: JSON.stringify(payload),
     });
     return await res.json();
@@ -79,6 +82,7 @@ export async function deleteCity(id: string): Promise<{ success: boolean; messag
     const apiBase = getApiBase();
     const res = await fetch(`${apiBase}/cities/${id}`, {
       method: "DELETE",
+      credentials: "include",
     });
     return await res.json();
   } catch (error: any) {

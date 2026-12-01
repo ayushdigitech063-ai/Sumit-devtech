@@ -45,6 +45,6 @@ export const adminNav: AdminNavItem[] = [
   { label: "Testimonials", href: "/admin/testimonials", icon: Star },
   { label: "Client Logos", href: "/admin/clients", icon: Building2 },
   { label: "SEO & Meta Manager", href: "/admin/seo", icon: Globe },
-  { label: "City Sitemaps & SEO", href: "/admin/sitemap", icon: MapPin },
+  { label: "Cities & Sitemap", href: "/admin/sitemap", icon: MapPin },
   { label: "Settings", href: "/admin/settings", icon: Settings },
 ];
