@@ -207,7 +207,20 @@ export default function Footer() {
         {/* Copyright */}
         <div className="relative z-10 border-t border-white/10 bg-[#050a14]/60 backdrop-blur-sm">
           <Container className="flex flex-wrap items-center justify-between gap-2 py-4 text-xs">
-            <p>© Copyright 2026 | Powered by Sumit DevTech</p>
+            <p>
+              © Copyright 2026 |{" "}
+              <a
+                href="https://sumitdevtech.com/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group inline-flex items-center gap-1 hover:text-accent transition-colors"
+              >
+                Powered by{" "}
+                <span className="font-semibold text-white group-hover:text-accent transition-colors">
+                  Sumit DevTech
+                </span>
+              </a>
+            </p>
 
             <div className="flex flex-wrap gap-x-4 gap-y-2 mr-24">
               <Link href="#" className="hover:text-accent">
