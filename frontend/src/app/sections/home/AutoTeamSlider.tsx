@@ -6,6 +6,7 @@ import { motion, AnimatePresence } from "framer-motion";
 
 interface AutoTeamSliderProps {
   primaryImage?: string;
+  galleryImages?: string[];
   badges: string[];
 }
 
@@ -16,11 +17,14 @@ const TEAM_PHOTOS = [
   "/images/aboutPage/group_photo_4.png",
 ];
 
-export default function AutoTeamSlider({ primaryImage, badges }: AutoTeamSliderProps) {
-  // If primaryImage is provided, make sure it's the first in list
-  const photos = primaryImage
-    ? [primaryImage, ...TEAM_PHOTOS.filter((p) => p !== primaryImage)]
-    : TEAM_PHOTOS;
+export default function AutoTeamSlider({ primaryImage, galleryImages, badges }: AutoTeamSliderProps) {
+  const cleanedGallery = (galleryImages || []).filter((u) => typeof u === "string" && u.trim() !== "");
+  const photos =
+    cleanedGallery.length > 0
+      ? cleanedGallery
+      : primaryImage
+      ? [primaryImage, ...TEAM_PHOTOS.filter((p) => p !== primaryImage)]
+      : TEAM_PHOTOS;
 
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);

@@ -95,6 +95,10 @@ export default function About() {
   const experienceLabel = aboutData?.experienceLabel || "Years of Tech Expertise in Business";
   const buttonText = aboutData?.buttonText || "Know more About us";
   const imageUrl = aboutData?.image?.url || "/images/aboutPage/group_photo_1.png";
+  const galleryImages =
+    Array.isArray(aboutData?.galleryImages) && aboutData.galleryImages.length > 0
+      ? aboutData.galleryImages
+      : undefined;
   const badges = aboutData?.badges || ["Google Certified Partner", "2026 Tech Excellence"];
   const metricCards = aboutData?.metricCards?.length > 0 ? aboutData.metricCards : [
     { label: "Full-time Developers", value: "20+" },
@@ -201,7 +205,7 @@ export default function About() {
 
           {/* RIGHT VISUAL: AUTO-SLIDING TEAM SHOWCASE WITH FLOATING GLASS BADGES */}
           <Reveal delay={0.15}>
-            <AutoTeamSlider primaryImage={imageUrl} badges={badges} />
+            <AutoTeamSlider primaryImage={imageUrl} galleryImages={galleryImages} badges={badges} />
           </Reveal>
         </div>
 

@@ -106,6 +106,12 @@ const DEFAULT_ABOUT: AboutHomeData = {
   experienceYears: "12",
   experienceLabel: "Years of Tech Expertise in Business",
   image: { url: "/images/aboutPage/group_photo_1.png", publicId: "" },
+  galleryImages: [
+    "/images/aboutPage/group_photo_1.png",
+    "/images/aboutPage/group_photo_2.png",
+    "/images/aboutPage/group_photo_3.png",
+    "/images/aboutPage/group_photo_4.png",
+  ],
   badges: ["Google Certified Partner", "2026 Tech Excellence"],
   buttonText: "Know more About us",
   buttonLink: "/about-company",
@@ -183,7 +189,23 @@ export default function AdminHomePage() {
         ]);
 
         if (h) setHero({ ...DEFAULT_HERO, ...h });
-        if (a) setAbout({ ...DEFAULT_ABOUT, ...a });
+        if (a) {
+          setAbout({
+            ...DEFAULT_ABOUT,
+            ...a,
+            galleryImages:
+              Array.isArray(a.galleryImages) && a.galleryImages.length > 0
+                ? a.galleryImages
+                : a.image?.url
+                ? [
+                    a.image.url,
+                    "/images/aboutPage/group_photo_2.png",
+                    "/images/aboutPage/group_photo_3.png",
+                    "/images/aboutPage/group_photo_4.png",
+                  ]
+                : DEFAULT_ABOUT.galleryImages,
+          });
+        }
         if (wp) setWorkProcess(wp);
         if (wl) setWhyLead(wl);
         if (sc) setSectionsConfig(sc);
@@ -226,19 +248,21 @@ export default function AdminHomePage() {
     e.preventDefault();
     setSaving(true);
     try {
+      const cleanedGallery = (about.galleryImages || []).filter((u) => u && u.trim() !== "");
       await updateHomeAbout({
         tagline: about.tagline,
         heading: about.heading,
         description: about.description,
         experienceYears: about.experienceYears,
         experienceLabel: about.experienceLabel,
-        imageUrl: about.image?.url || "",
+        imageUrl: cleanedGallery[0] || about.image?.url || "",
+        galleryImages: cleanedGallery,
         badges: about.badges,
         buttonText: about.buttonText,
         buttonLink: about.buttonLink,
         metricCards: about.metricCards,
       });
-      notify.success("About section, stats & image updated!");
+      notify.success("About section, stats & all slider images updated!");
     } catch (err: any) {
       notify.error(err?.message || "Failed to update about section");
     } finally {
@@ -750,11 +774,62 @@ export default function AdminHomePage() {
             </div>
           </div>
 
-          <HomeImageUploader
-            label="About Team Showcase Primary Image"
-            value={about.image?.url || ""}
-            onChange={(url) => setAbout({ ...about, image: { url, publicId: "" } })}
-          />
+          {/* About Team Showcase Slider Images (Multiple Slides) */}
+          <div className="border-t border-slate-100 pt-5 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 className="text-sm font-bold text-slate-900">About Team Showcase Slider Images</h3>
+                <p className="text-xs text-slate-500">Upload or replace all sliding team photos shown on the right side of the About section.</p>
+              </div>
+              <button
+                type="button"
+                onClick={() =>
+                  setAbout({
+                    ...about,
+                    galleryImages: [...(about.galleryImages || []), ""],
+                  })
+                }
+                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-orange-50 text-orange-700 text-xs font-bold hover:bg-orange-100 cursor-pointer"
+              >
+                <Plus className="w-3.5 h-3.5" /> Add Slide Image
+              </button>
+            </div>
+
+            <div className="space-y-3">
+              {(about.galleryImages || []).map((imgUrl, idx) => (
+                <div key={idx} className="p-3.5 rounded-2xl border border-slate-200 bg-slate-50/60 relative">
+                  {(about.galleryImages || []).length > 1 && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setAbout({
+                          ...about,
+                          galleryImages: (about.galleryImages || []).filter((_, i) => i !== idx),
+                        })
+                      }
+                      className="absolute top-3 right-3 text-slate-400 hover:text-rose-600 cursor-pointer"
+                      title="Remove slide"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  )}
+                  <HomeImageUploader
+                    label={`Slide Image #${idx + 1}`}
+                    value={imgUrl}
+                    onChange={(url) => {
+                      const updated = [...(about.galleryImages || [])];
+                      updated[idx] = url;
+                      setAbout({
+                        ...about,
+                        galleryImages: updated,
+                        image: idx === 0 ? { url, publicId: "" } : about.image,
+                      });
+                    }}
+                  />
+                </div>
+              ))}
+            </div>
+          </div>
 
           {/* 4 Metric Cards */}
           <div className="border-t border-slate-100 pt-5">

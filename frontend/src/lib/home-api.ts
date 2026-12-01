@@ -29,6 +29,7 @@ export interface AboutHomeData {
   experienceYears: string;
   experienceLabel: string;
   image: { url: string; publicId: string };
+  galleryImages?: string[];
   badges: string[];
   buttonText: string;
   buttonLink: string;
