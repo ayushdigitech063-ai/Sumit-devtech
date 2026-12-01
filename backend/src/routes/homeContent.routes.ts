@@ -12,6 +12,8 @@ import {
   updateWhyChoose,
   getHomeProjects,     
   updateHomeProjects,
+  getHomeSectionsConfig,
+  updateHomeSectionsConfig,
 } from "../controllers/homeContent.controller";
 import { requireAuth } from "../middelwares/auth";
 import { handleUpload } from "../middelwares/upload";
@@ -40,5 +42,9 @@ router.put("/why-choose", requireAuth, handleUpload, updateWhyChoose);
 
 router.get("/projects", getHomeProjects);
 router.put("/projects", requireAuth, handleUpload, updateHomeProjects);
+
+// 6. All Remaining Home Sections Config
+router.get("/sections-config", getHomeSectionsConfig);
+router.put("/sections-config", requireAuth, updateHomeSectionsConfig);
 
 export default router;

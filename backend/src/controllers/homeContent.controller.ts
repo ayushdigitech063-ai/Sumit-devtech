@@ -1,6 +1,7 @@
 import type { Request, Response, NextFunction } from "express";
 import { HeroBanner } from "../models/HeroBanner";
 import { HomeProjectSection } from "../models/HomeProject";
+import { HomeSectionsConfig } from "../models/HomeSectionsConfig";
 import { About } from "../models/About";
 import { WorkProcess } from "../models/WorkProcess";
 import { WhyLead } from "../models/WhyLead";
@@ -102,9 +103,12 @@ export async function updateAbout(req: Request, res: Response, next: NextFunctio
       }
       const uploaded = await uploadToCloudinary(imageFile.buffer, "about_section");
       about.image = { url: uploaded.url, publicId: uploaded.publicId };
+    } else if (parsed.data.imageUrl !== undefined) {
+      about.image = { url: parsed.data.imageUrl, publicId: "" };
     }
 
-    Object.assign(about, parsed.data);
+    const { imageUrl: _ignoredImageUrl, ...restAbout } = parsed.data;
+    Object.assign(about, restAbout);
     await about.save();
 
     return res.status(200).json({
@@ -397,6 +401,63 @@ export async function updateHomeProjects(req: Request, res: Response, next: Next
       success: true,
       message: "Projects section updated successfully.",
       data: section,
+    });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function getHomeSectionsConfig(_req: Request, res: Response, next: NextFunction) {
+  try {
+    let config = await HomeSectionsConfig.findOne();
+    if (!config) {
+      config = await HomeSectionsConfig.create({});
+    }
+    return res.status(200).json({
+      success: true,
+      data: config,
+    });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function updateHomeSectionsConfig(req: Request, res: Response, next: NextFunction) {
+  try {
+    let config = await HomeSectionsConfig.findOne();
+    if (!config) {
+      config = await HomeSectionsConfig.create({});
+    }
+
+    const allowedSections = [
+      "servicesSection",
+      "realBusinesses",
+      "projectsSection",
+      "clientsSection",
+      "industriesSection",
+      "testimonialsSection",
+      "technologySection",
+      "teamSection",
+      "globalSection",
+      "faqSection",
+    ] as const;
+
+    for (const key of allowedSections) {
+      if (req.body[key] && typeof req.body[key] === "object") {
+        (config as any)[key] = {
+          ...((config as any)[key]?.toObject?.() || (config as any)[key] || {}),
+          ...req.body[key],
+        };
+        config.markModified(key);
+      }
+    }
+
+    await config.save();
+
+    return res.status(200).json({
+      success: true,
+      message: "Home sections configuration updated successfully.",
+      data: config,
     });
   } catch (err) {
     next(err);

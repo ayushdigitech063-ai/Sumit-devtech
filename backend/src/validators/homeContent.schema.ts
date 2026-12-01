@@ -45,6 +45,7 @@ export const updateAboutSchema = z.object({
   description: z.string().min(1).max(2000).optional(),
   experienceYears: z.string().min(1).max(50).optional(),
   experienceLabel: z.string().min(1).max(150).optional(),
+  imageUrl: z.string().max(1000).optional(),
   badges: z.preprocess(parseJsonField, z.array(z.string())).optional(),
   buttonText: z.string().min(1).max(100).optional(),
   buttonLink: z.string().min(1).max(300).optional(),
@@ -79,6 +80,9 @@ export const updateWhyLeadSchema = z.object({
         title: z.string().min(1).max(150),
         description: z.string().min(1).max(500),
         icon: z.string().max(50).optional(),
+        tag: z.string().max(100).optional(),
+        image: z.string().max(1000).optional(),
+        details: z.array(z.string()).optional(),
       })
     ).optional()
   ),

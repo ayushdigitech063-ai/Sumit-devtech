@@ -5,6 +5,9 @@ const featureItemSchema = new Schema(
     title: { type: String, required: true, trim: true },
     description: { type: String, required: true, trim: true },
     icon: { type: String, default: "", trim: true },
+    tag: { type: String, default: "", trim: true },
+    image: { type: String, default: "", trim: true },
+    details: { type: [String], default: [] },
   },
   { _id: false }
 );
