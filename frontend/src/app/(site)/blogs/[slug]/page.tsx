@@ -9,11 +9,17 @@ import {
 } from "../../../sections/blog-sections";
 
 const getApiBase = () => {
+  const backendUrl = process.env.BACKEND_URL || "";
+  if (backendUrl.startsWith("http://") || backendUrl.startsWith("https://")) {
+    return `${backendUrl.replace(/\/$/, "")}/api`;
+  }
   const envUrl = process.env.NEXT_PUBLIC_API_URL || "";
   if (envUrl.startsWith("http://") || envUrl.startsWith("https://")) {
-    return envUrl;
+    return envUrl.replace(/\/$/, "");
   }
-  return "http://localhost:5000/api";
+  return process.env.NODE_ENV === "production"
+    ? "http://127.0.0.1:5000/api"
+    : "http://localhost:5000/api";
 };
 
 const mapApiBlogToPost = (b: any): BlogPost => ({
@@ -84,13 +90,11 @@ async function getAllRelatedPosts(): Promise<BlogPost[]> {
     if (res && res.ok) {
       const result = await res.json().catch(() => null);
       if (result?.success && Array.isArray(result.data) && result.data.length > 0) {
-        const dbPosts = result.data.map(mapApiBlogToPost);
-        const seen = new Set(dbPosts.map((p: BlogPost) => p.slug));
-        return [...dbPosts, ...fallbackPosts.filter((p) => !seen.has(p.slug))];
+        return result.data.map(mapApiBlogToPost);
       }
     }
   } catch {
-    // fallback to static posts
+    // fallback to static posts when backend is unavailable
   }
   return fallbackPosts;
 }

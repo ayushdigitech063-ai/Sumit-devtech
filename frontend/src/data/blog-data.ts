@@ -106,6 +106,14 @@ export const blogPosts: BlogPost[] = [
         question: "Should every enterprise project migrate to React Server Components?",
         answer: "Content-heavy platforms, SaaS marketing sites, and e-commerce storefronts benefit immediately from smaller bundles and faster SEO indexing, while highly interactive widgets can stay clean Client Components.",
       },
+      {
+        question: "How do asynchronous params improve page rendering in Next.js 15?",
+        answer: "Treating params and searchParams as Promises lets Next.js stream static page shells immediately while dynamic route-dependent sections resolve cleanly inside Suspense boundaries.",
+      },
+      {
+        question: "How does Sumit DevTech optimize Next.js sites for Google Core Web Vitals?",
+        answer: "We combine CDN edge caching, minimal client JavaScript, optimized Next Image pipelines, and clean semantic HTML to consistently achieve 95+ Lighthouse performance scores.",
+      },
     ],
   },
   {
@@ -157,6 +165,18 @@ export const blogPosts: BlogPost[] = [
       {
         question: "How does OIDC eliminate static CI/CD cloud secrets?",
         answer: "OpenID Connect lets CI runners request short-lived, workflow-scoped tokens from your cloud provider on demand, removing permanent access keys from repository settings.",
+      },
+      {
+        question: "Why should teams layer edge WAF protection over backend security?",
+        answer: "Edge Web Application Firewalls block automated bots, DDoS floods, and SQL/script probes before malicious traffic ever consumes application server or database resources.",
+      },
+      {
+        question: "What role does automated SAST play in Zero-Trust DevOps?",
+        answer: "Static Application Security Testing inspects pull requests automatically, catching insecure dependencies, exposed tokens, and risky code patterns prior to deployment.",
+      },
+      {
+        question: "Does Zero-Trust slow down developer release speed?",
+        answer: "No—when policies and OIDC authentication are automated inside CI/CD workflows, engineering teams ship updates faster with verifiable security guarantees.",
       },
     ],
   },
@@ -210,6 +230,18 @@ export const blogPosts: BlogPost[] = [
         question: "Do design systems really improve website conversion rates?",
         answer: "Yes. Consistent typography, clear visual hierarchy, and accessible interactive states build immediate trust and reduce friction across checkout and lead forms.",
       },
+      {
+        question: "How does WCAG contrast compliance affect modern UI/UX design?",
+        answer: "Accessible color contrast and keyboard focus states make interfaces readable in all lighting conditions, reduce bounce rates, and improve overall SEO quality signals.",
+      },
+      {
+        question: "What makes micro-interactions effective without hurting speed?",
+        answer: "Lightweight GPU-accelerated transitions and prefers-reduced-motion support deliver crisp tactile feedback without blocking rendering or inflating bundle sizes.",
+      },
+      {
+        question: "When should a growing company invest in a unified design system?",
+        answer: "As soon as a brand manages multiple landing pages, dashboards, or marketing funnels, a tokenized component system cuts frontend engineering duplication by up to half.",
+      },
     ],
   },
   {
@@ -261,6 +293,18 @@ export const blogPosts: BlogPost[] = [
         question: "Why use schema validation on AI-generated outputs?",
         answer: "Schema validators guarantee that LLM responses strictly match expected JSON structures before downstream business logic or UI components consume them.",
       },
+      {
+        question: "How does RAG improve enterprise accuracy compared to plain prompts?",
+        answer: "Retrieval-Augmented Generation grounds answers in your verified company documents and live database records, dramatically reducing hallucinations.",
+      },
+      {
+        question: "Why stream AI responses with Server-Sent Events (SSE)?",
+        answer: "Streaming tokens incrementally makes complex AI workflows feel instantaneous to end users instead of forcing them to stare at a spinner.",
+      },
+      {
+        question: "Can Sumit DevTech integrate custom AI workflows into existing SaaS apps?",
+        answer: "Yes. We build production RAG pipelines, caching layers, and guardrailed API integrations tailored to existing Node.js, Python, or Next.js platforms.",
+      },
     ],
   },
   {
@@ -305,6 +349,18 @@ export const blogPosts: BlogPost[] = [
       {
         question: "Does going headless break native checkout security?",
         answer: "No. Modern architectures pair a fast Next.js presentation layer with Shopify's native hosted checkout and payment gateways to keep PCI compliance intact.",
+      },
+      {
+        question: "How much can sub-second page speed boost e-commerce sales?",
+        answer: "Faster product discovery and instant mobile navigation lower cart abandonment directly—every 100ms speed gain contributes measurably to higher completed checkouts.",
+      },
+      {
+        question: "Is Incremental Static Regeneration (ISR) good for large product catalogs?",
+        answer: "Yes. ISR pre-renders top-selling product pages at the edge and refreshes pricing or inventory automatically in the background without rebuilding the entire site.",
+      },
+      {
+        question: "Can marketing teams still update banners and pages without developers?",
+        answer: "Yes. Pairing headless storefronts with a structured CMS gives marketing teams full visual control over campaigns, blogs, and landing pages.",
       },
     ],
   },

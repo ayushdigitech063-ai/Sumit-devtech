@@ -148,6 +148,7 @@ export default function BlogDetailHero({ post }: { post: BlogPost }) {
               src={post.coverImage}
               alt={post.title}
               fill
+              unoptimized
               className="object-cover"
               priority
               sizes="(max-width: 1024px) 100vw, 1040px"

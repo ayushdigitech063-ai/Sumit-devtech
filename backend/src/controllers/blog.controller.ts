@@ -28,6 +28,14 @@ const INITIAL_BLOGS = [
         question: "Can existing Next.js applications upgrade incrementally to these patterns?",
         answer: "Yes. Teams can adopt App Router routes, Server Components, and granular caching route-by-route without rewriting their entire frontend codebase at once.",
       },
+      {
+        question: "How does React Server Components streaming improve Core Web Vitals?",
+        answer: "Streaming allows critical above-the-fold UI to paint immediately while slower database queries resolve asynchronously, sharply lowering Time to First Byte and Largest Contentful Paint.",
+      },
+      {
+        question: "Does edge caching work well for SEO-heavy enterprise websites?",
+        answer: "Yes. Cached static shells serve search crawlers instant HTML with complete metadata and schema markup while keeping dynamic widgets fresh via background revalidation.",
+      },
     ],
   },
   {
@@ -51,6 +59,18 @@ const INITIAL_BLOGS = [
       {
         question: "How does OpenID Connect (OIDC) improve CI/CD pipeline security?",
         answer: "OIDC replaces long-lived static cloud credentials with short-lived, scoped tokens issued dynamically per deployment workflow, eliminating the risk of leaked static keys.",
+      },
+      {
+        question: "Why are edge WAF rules important alongside mutual TLS?",
+        answer: "Edge Web Application Firewalls block automated bots, credential stuffing, and malformed payloads before traffic ever reaches backend microservices.",
+      },
+      {
+        question: "Does Zero-Trust slow down engineering deployment velocity?",
+        answer: "When implemented through automated policy engines and OIDC federation, Zero-Trust actually speeds up secure releases by removing manual credential approvals.",
+      },
+      {
+        question: "How can growing teams start migrating to Zero-Trust DevOps?",
+        answer: "Start by replacing static secrets with OIDC, enabling least-privilege IAM roles, adding automated SAST scans in pull requests, and enforcing edge rate limiting.",
       },
     ],
   },

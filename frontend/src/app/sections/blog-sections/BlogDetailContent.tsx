@@ -12,6 +12,7 @@ import {
   ArrowRight,
   Sparkles,
   ListChecks,
+  ChevronDown,
 } from "lucide-react";
 import Container from "@/app/ui/Container";
 import { BlogFaq, BlogPost } from "@/data/blog-data";
@@ -24,21 +25,34 @@ function buildDefaultBlogFaqs(post: BlogPost): BlogFaq[] {
   return [
     {
       question: `How can ${topic} strategies from "${post.title}" help my business?`,
-      answer: `Applying structured ${topic.toLowerCase()} engineering improves site performance, search visibility, and user conversion rates while keeping ongoing maintenance predictable and scalable.`,
+      answer: `Applying structured ${topic.toLowerCase()} engineering improves site speed, Google search visibility, and user conversion rates while keeping ongoing maintenance predictable and scalable.`,
     },
     {
       question: `How does Sumit DevTech implement ${topic} solutions for clients?`,
-      answer: `Our engineering team audits your current setup, maps out milestone-based deliverables, and builds production-ready architectures with full technical SEO, responsive UI, and post-launch support.`,
+      answer: `Our engineering team audits your existing platform, maps milestone-based deliverables, and builds production-ready architectures with full technical SEO, responsive UI, and post-launch support.`,
+    },
+    {
+      question: `How long does it typically take to see measurable results from ${topic}?`,
+      answer: `Most businesses notice immediate speed, UX, and conversion improvements at launch, while organic SEO authority and search rankings typically compound steadily over 4 to 12 weeks.`,
+    },
+    {
+      question: `Are these ${topic.toLowerCase()} practices mobile-friendly and SEO-ready?`,
+      answer: `Yes. Every implementation follows mobile-first design standards, Core Web Vitals optimization, semantic HTML structure, and schema markup so your site performs well across all devices.`,
+    },
+    {
+      question: `What does the pricing or project scope usually depend on?`,
+      answer: `Project pricing depends on custom design complexity, third-party API integrations, content volume, and performance goals. We provide clear, itemized proposals with zero hidden charges.`,
     },
     {
       question: `Can I request a custom consultation or audit related to this article?`,
-      answer: `Yes! You can schedule a free 1-on-1 discovery call with our architects to review your goals, timeline, and recommended stack before starting development.`,
+      answer: `Yes! You can schedule a free 1-on-1 discovery call with our architects to review your goals, timeline, and recommended tech stack before starting development.`,
     },
   ];
 }
 
 export default function BlogDetailContent({ post }: { post: BlogPost }) {
   const [copied, setCopied] = useState(false);
+  const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(null);
 
   const faqs: BlogFaq[] =
     post.faqs && post.faqs.length > 0 ? post.faqs : buildDefaultBlogFaqs(post);
@@ -209,27 +223,77 @@ export default function BlogDetailContent({ post }: { post: BlogPost }) {
                 </h2>
               </div>
 
-              <div className="space-y-4">
-                {faqs.map((faq, idx) => (
-                  <div
-                    key={idx}
-                    className="group rounded-2xl border border-slate-200/90 bg-white p-5 sm:p-6 transition-all duration-200 hover:border-orange-300 hover:shadow-md shadow-2xs"
-                  >
-                    <div className="flex items-start gap-3.5">
-                      <span className="mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-orange-50 border border-orange-200 text-xs font-extrabold text-orange-700">
-                        {String(idx + 1).padStart(2, "0")}
-                      </span>
-                      <div className="min-w-0 flex-1 space-y-2">
-                        <h3 className="font-heading text-base sm:text-lg font-bold text-slate-900 leading-snug group-hover:text-orange-700 transition-colors">
-                          {faq.question}
-                        </h3>
-                        <p className="text-sm sm:text-[15.5px] text-slate-600 leading-relaxed">
-                          {faq.answer}
-                        </p>
+              <div className="space-y-3">
+                {faqs.map((faq, idx) => {
+                  const isOpen = openFaqIndex === idx;
+                  const answerId = `blog-faq-answer-${idx}`;
+                  const buttonId = `blog-faq-trigger-${idx}`;
+
+                  return (
+                    <div
+                      key={idx}
+                      className={`group overflow-hidden rounded-2xl border transition-all duration-200 ${
+                        isOpen
+                          ? "border-orange-300 bg-white shadow-md shadow-orange-500/5"
+                          : "border-slate-200/90 bg-white hover:border-orange-200 shadow-2xs"
+                      }`}
+                    >
+                      <button
+                        type="button"
+                        id={buttonId}
+                        aria-expanded={isOpen}
+                        aria-controls={answerId}
+                        onClick={() => setOpenFaqIndex(isOpen ? null : idx)}
+                        className="flex w-full items-center justify-between gap-4 p-5 sm:p-6 text-left cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                      >
+                        <div className="flex items-start sm:items-center gap-3.5 min-w-0">
+                          <span
+                            className={`mt-0.5 sm:mt-0 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border text-xs font-extrabold transition-colors ${
+                              isOpen
+                                ? "bg-brand border-transparent text-white"
+                                : "bg-orange-50 border-orange-200 text-orange-700"
+                            }`}
+                          >
+                            {String(idx + 1).padStart(2, "0")}
+                          </span>
+                          <h3
+                            className={`font-heading text-base sm:text-lg font-bold leading-snug transition-colors m-0 ${
+                              isOpen
+                                ? "text-orange-700"
+                                : "text-slate-900 group-hover:text-orange-700"
+                            }`}
+                          >
+                            {faq.question}
+                          </h3>
+                        </div>
+
+                        <ChevronDown
+                          size={20}
+                          className={`shrink-0 transition-transform duration-300 ${
+                            isOpen ? "rotate-180 text-accent" : "text-slate-400 group-hover:text-accent"
+                          }`}
+                        />
+                      </button>
+
+                      <div
+                        id={answerId}
+                        role="region"
+                        aria-labelledby={buttonId}
+                        className={`grid transition-all duration-300 ease-out ${
+                          isOpen ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
+                        }`}
+                      >
+                        <div className="overflow-hidden">
+                          <div className="border-t border-slate-100 px-5 sm:px-6 pb-5 sm:pb-6 pt-4 sm:pl-[62px]">
+                            <p className="text-sm sm:text-[15.5px] text-slate-600 leading-relaxed m-0">
+                              {faq.answer}
+                            </p>
+                          </div>
+                        </div>
                       </div>
                     </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             </section>
 
