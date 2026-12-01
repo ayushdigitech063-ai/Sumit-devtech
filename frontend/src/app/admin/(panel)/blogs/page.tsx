@@ -17,6 +17,7 @@ import {
   CheckCircle,
   Upload,
   Loader2,
+  HelpCircle,
 } from "lucide-react";
 import {
   fetchAdminBlogs,
@@ -24,6 +25,7 @@ import {
   updateAdminBlog,
   deleteAdminBlog,
   type BlogItem,
+  type BlogFaqItem,
 } from "@/lib/blogs-api";
 import { uploadImageFile } from "@/lib/upload-api";
 import BlogRichEditor from "@/app/component/adminComponent/BlogRichEditor";
@@ -64,6 +66,7 @@ export default function AdminBlogsPage() {
     featured: false,
     published: true,
     tags: "Web Development, Tech, Next.js",
+    faqs: [] as BlogFaqItem[],
   });
 
   const loadBlogs = async () => {
@@ -98,6 +101,7 @@ export default function AdminBlogsPage() {
       featured: false,
       published: true,
       tags: "Web Development, Tech, Next.js",
+      faqs: [{ question: "", answer: "" }],
     });
     setIsModalOpen(true);
   };
@@ -116,8 +120,32 @@ export default function AdminBlogsPage() {
       featured: b.featured || false,
       published: b.published ?? true,
       tags: Array.isArray(b.tags) ? b.tags.join(", ") : b.tags || "",
+      faqs: Array.isArray(b.faqs) && b.faqs.length > 0
+        ? b.faqs.map((f) => ({ question: f.question || "", answer: f.answer || "" }))
+        : [],
     });
     setIsModalOpen(true);
+  };
+
+  const handleAddFaqRow = () => {
+    setFormData((prev) => ({
+      ...prev,
+      faqs: [...prev.faqs, { question: "", answer: "" }],
+    }));
+  };
+
+  const handleFaqChange = (index: number, field: "question" | "answer", value: string) => {
+    setFormData((prev) => ({
+      ...prev,
+      faqs: prev.faqs.map((item, idx) => (idx === index ? { ...item, [field]: value } : item)),
+    }));
+  };
+
+  const handleRemoveFaqRow = (index: number) => {
+    setFormData((prev) => ({
+      ...prev,
+      faqs: prev.faqs.filter((_, idx) => idx !== index),
+    }));
   };
 
   // Upload cover image directly from PC
@@ -148,9 +176,17 @@ export default function AdminBlogsPage() {
 
     setSaving(true);
     try {
+      const cleanedFaqs = formData.faqs
+        .map((item) => ({
+          question: item.question.trim(),
+          answer: item.answer.trim(),
+        }))
+        .filter((item) => item.question.length > 0 && item.answer.length > 0);
+
       const payload = {
         ...formData,
         tags: formData.tags.split(",").map((t) => t.trim()).filter(Boolean),
+        faqs: cleanedFaqs,
       };
       if (editingId) {
         await updateAdminBlog(editingId, payload);
@@ -309,6 +345,14 @@ export default function AdminBlogsPage() {
                     <span>{b.readTime || "5 min read"}</span>
                     <span>•</span>
                     <span>{b.authorName || "Sumit Kumar"}</span>
+                    {b.faqs && b.faqs.length > 0 && (
+                      <>
+                        <span>•</span>
+                        <span className="inline-flex items-center gap-1 rounded-full bg-orange-50 px-2 py-0.5 text-[10px] font-bold text-orange-700">
+                          <HelpCircle size={10} /> {b.faqs.length} FAQs
+                        </span>
+                      </>
+                    )}
                   </div>
 
                   <h3 className="font-bold text-base text-slate-900 group-hover:text-orange-600 transition line-clamp-2">
@@ -522,6 +566,86 @@ export default function AdminBlogsPage() {
                     className="w-full h-10 rounded-xl border border-slate-200 px-3.5 text-sm text-slate-900 outline-none focus:border-orange-500"
                   />
                 </div>
+              </div>
+
+              {/* Blog FAQ Builder Section */}
+              <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <HelpCircle size={15} className="text-orange-600" />
+                      <span className="text-xs font-bold uppercase tracking-wider text-slate-800">
+                        Blog FAQ Section (SEO Friendly)
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-slate-500 mt-0.5">
+                      Displayed at the bottom of the blog page (Heading: H2, Question: H3, Answer: Paragraph).
+                    </p>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={handleAddFaqRow}
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-white border border-orange-300 px-3 py-1.5 text-xs font-bold text-orange-600 hover:bg-orange-50 transition cursor-pointer shadow-2xs"
+                  >
+                    <Plus size={14} />
+                    Add FAQ
+                  </button>
+                </div>
+
+                {formData.faqs.length === 0 ? (
+                  <div className="rounded-xl border border-dashed border-slate-300 bg-white p-4 text-center text-xs text-slate-500">
+                    No custom FAQs added yet. Click <span className="font-bold text-orange-600">+ Add FAQ</span> to add article-specific questions and answers.
+                  </div>
+                ) : (
+                  <div className="space-y-3">
+                    {formData.faqs.map((faq, idx) => (
+                      <div
+                        key={idx}
+                        className="rounded-xl border border-slate-200 bg-white p-3.5 space-y-2.5 shadow-2xs"
+                      >
+                        <div className="flex items-center justify-between">
+                          <span className="inline-flex items-center gap-1.5 rounded-full bg-orange-50 px-2.5 py-0.5 text-[11px] font-bold text-orange-700">
+                            FAQ #{idx + 1}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => handleRemoveFaqRow(idx)}
+                            className="inline-flex items-center gap-1 text-[11px] font-bold text-red-600 hover:text-red-700 hover:bg-red-50 px-2 py-1 rounded-lg transition cursor-pointer"
+                          >
+                            <Trash2 size={12} />
+                            Remove
+                          </button>
+                        </div>
+
+                        <div>
+                          <label className="block text-[11px] font-bold text-slate-600 mb-1">
+                            Question (renders as H3)
+                          </label>
+                          <input
+                            placeholder="e.g. How long does a custom Next.js website take to build?"
+                            value={faq.question}
+                            onChange={(e) => handleFaqChange(idx, "question", e.target.value)}
+                            className="w-full h-9 rounded-lg border border-slate-200 px-3 text-xs sm:text-sm text-slate-900 outline-none focus:border-orange-500"
+                          />
+                        </div>
+
+                        <div>
+                          <label className="block text-[11px] font-bold text-slate-600 mb-1">
+                            Answer (renders as Paragraph)
+                          </label>
+                          <textarea
+                            rows={2}
+                            placeholder="Write a clear, helpful answer..."
+                            value={faq.answer}
+                            onChange={(e) => handleFaqChange(idx, "answer", e.target.value)}
+                            className="w-full rounded-lg border border-slate-200 p-2.5 text-xs sm:text-sm text-slate-900 outline-none focus:border-orange-500 resize-y"
+                          />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
 
               <div className="flex items-center gap-6 pt-1">

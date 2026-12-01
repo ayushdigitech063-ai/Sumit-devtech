@@ -15,6 +15,20 @@ const INITIAL_BLOGS = [
     featured: true,
     published: true,
     tags: ["Next.js", "React", "Performance", "Web Architecture"],
+    faqs: [
+      {
+        question: "What makes Next.js 15 faster than traditional React SPAs?",
+        answer: "Next.js 15 renders React Server Components on the server, streams HTML immediately via Suspense, and caches static shells at the CDN edge, significantly reducing JavaScript bundle size and improving Core Web Vitals.",
+      },
+      {
+        question: "When should an enterprise use Partial Prerendering (PPR)?",
+        answer: "PPR is ideal for pages that combine fast static layouts—like headers, hero banners, and product shells—with personalized or real-time sections such as user dashboards, live pricing, or inventory feeds.",
+      },
+      {
+        question: "Can existing Next.js applications upgrade incrementally to these patterns?",
+        answer: "Yes. Teams can adopt App Router routes, Server Components, and granular caching route-by-route without rewriting their entire frontend codebase at once.",
+      },
+    ],
   },
   {
     title: "Zero-Trust Cloud Architecture: Hardening Next-Gen DevOps Pipelines",
@@ -29,8 +43,29 @@ const INITIAL_BLOGS = [
     featured: true,
     published: true,
     tags: ["DevOps", "Cloud", "Cybersecurity", "Zero Trust"],
+    faqs: [
+      {
+        question: "What is Zero-Trust Architecture in cloud DevOps?",
+        answer: "Zero-Trust Architecture treats every network request—internal or external—as untrusted until identity, device posture, and least-privilege permissions are cryptographically verified.",
+      },
+      {
+        question: "How does OpenID Connect (OIDC) improve CI/CD pipeline security?",
+        answer: "OIDC replaces long-lived static cloud credentials with short-lived, scoped tokens issued dynamically per deployment workflow, eliminating the risk of leaked static keys.",
+      },
+    ],
   },
 ];
+
+// Helper to normalize FAQ pairs from request body
+const sanitizeFaqs = (rawFaqs: unknown) => {
+  if (!Array.isArray(rawFaqs)) return [];
+  return rawFaqs
+    .map((item: any) => ({
+      question: String(item?.question || "").trim(),
+      answer: String(item?.answer || "").trim(),
+    }))
+    .filter((item) => item.question.length > 0 && item.answer.length > 0);
+};
 
 // Helper to generate slug
 const slugify = (text: string) =>
@@ -103,7 +138,7 @@ export const getAdminBlogs = async (_req: Request, res: Response) => {
 // Admin: Create new blog
 export const createBlog = async (req: Request, res: Response) => {
   try {
-    const { title, excerpt, content, category, coverImage, authorName, authorRole, featured, published, tags } = req.body;
+    const { title, excerpt, content, category, coverImage, readTime, authorName, authorRole, featured, published, tags, faqs } = req.body;
 
     if (!title || !content) {
       return res.status(400).json({ success: false, message: "Title and content are required." });
@@ -122,11 +157,13 @@ export const createBlog = async (req: Request, res: Response) => {
       content,
       category: category || "Web Development",
       coverImage: coverImage || "/images/projects/case-thumb2.png",
+      readTime: readTime || "5 min read",
       authorName: authorName || "Sumit Kumar",
       authorRole: authorRole || "Lead Solutions Architect",
       featured: featured === true || featured === "true",
       published: published !== false && published !== "false",
       tags: Array.isArray(tags) ? tags : typeof tags === "string" ? tags.split(",").map((t: string) => t.trim()) : ["Web Development"],
+      faqs: sanitizeFaqs(faqs),
     });
 
     return res.status(201).json({ success: true, message: "Blog created successfully.", data: blog });
@@ -146,6 +183,9 @@ export const updateBlog = async (req: Request, res: Response) => {
     }
     if (typeof updateData.tags === "string") {
       updateData.tags = updateData.tags.split(",").map((t: string) => t.trim());
+    }
+    if (updateData.faqs !== undefined) {
+      updateData.faqs = sanitizeFaqs(updateData.faqs);
     }
 
     const blog = await Blog.findByIdAndUpdate(id, updateData, { new: true });

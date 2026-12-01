@@ -45,6 +45,7 @@ export default function BlogsPage() {
               ],
               conclusion: "For customized architectural consultation, contact Sumit DevTech.",
             },
+            faqs: Array.isArray(b.faqs) ? b.faqs : [],
           }));
           setPosts(mapped);
         }

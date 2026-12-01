@@ -19,7 +19,7 @@ export default function RelatedBlogs({
   return (
     <section className="py-16 md:py-20 bg-light border-t border-line">
       <Container>
-        <div className="mx-auto w-full max-w-[1100px]">
+        <div className="mx-auto w-full max-w-[1140px]">
           <div className="mb-10 flex items-end justify-between">
             <div>
               <span className="mb-2 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-accent">

@@ -1,3 +1,8 @@
+export interface BlogFaq {
+  question: string;
+  answer: string;
+}
+
 export interface BlogPost {
   id: string;
   slug: string;
@@ -24,6 +29,7 @@ export interface BlogPost {
     }[];
     conclusion: string;
   };
+  faqs?: BlogFaq[];
 }
 
 export const blogCategories = [
@@ -87,6 +93,20 @@ export const blogPosts: BlogPost[] = [
       conclusion:
         "By adopting modern React 19 paradigms and Next.js 15's streaming infrastructure, engineering teams can achieve Lighthouse scores of 95+ while maintaining maintainable, clean TypeScript codebases.",
     },
+    faqs: [
+      {
+        question: "What makes Next.js 15 faster than traditional React single-page apps?",
+        answer: "Next.js 15 streams Server Components directly as HTML while keeping static shells cached at the CDN edge, reducing client-side JavaScript overhead and achieving sub-second Largest Contentful Paint (LCP).",
+      },
+      {
+        question: "How does Partial Prerendering (PPR) improve user experience?",
+        answer: "PPR sends an instant static page shell within milliseconds and streams dynamic personalized blocks in parallel inside Suspense boundaries, so users never wait on a blank loading screen.",
+      },
+      {
+        question: "Should every enterprise project migrate to React Server Components?",
+        answer: "Content-heavy platforms, SaaS marketing sites, and e-commerce storefronts benefit immediately from smaller bundles and faster SEO indexing, while highly interactive widgets can stay clean Client Components.",
+      },
+    ],
   },
   {
     id: "blog-2",
@@ -129,6 +149,16 @@ export const blogPosts: BlogPost[] = [
       conclusion:
         "A hardened infrastructure empowers developer confidence. When automated pipelines safeguard production boundaries, teams ship updates faster with verifiable stability.",
     },
+    faqs: [
+      {
+        question: "Why is Zero-Trust security critical for modern cloud DevOps?",
+        answer: "Distributed cloud apps no longer rely on a single office firewall; Zero-Trust continuously authenticates every workload, token, and API request before granting access.",
+      },
+      {
+        question: "How does OIDC eliminate static CI/CD cloud secrets?",
+        answer: "OpenID Connect lets CI runners request short-lived, workflow-scoped tokens from your cloud provider on demand, removing permanent access keys from repository settings.",
+      },
+    ],
   },
   {
     id: "blog-3",
@@ -171,6 +201,16 @@ export const blogPosts: BlogPost[] = [
       conclusion:
         "Investing upfront in a unified design system reduces frontend tech debt by half and guarantees consistent customer experiences across every touchpoint.",
     },
+    faqs: [
+      {
+        question: "How do design tokens speed up Figma-to-React development?",
+        answer: "Semantic design tokens synchronize colors, spacing, radii, and typography between design files and CSS/Tailwind configurations, eliminating manual style guesswork.",
+      },
+      {
+        question: "Do design systems really improve website conversion rates?",
+        answer: "Yes. Consistent typography, clear visual hierarchy, and accessible interactive states build immediate trust and reduce friction across checkout and lead forms.",
+      },
+    ],
   },
   {
     id: "blog-4",
@@ -212,6 +252,16 @@ export const blogPosts: BlogPost[] = [
       conclusion:
         "The winning AI platforms prioritize domain-specific utility and bulletproof reliability over generic conversational bells and whistles.",
     },
+    faqs: [
+      {
+        question: "How can SaaS products keep LLM API costs predictable at scale?",
+        answer: "Teams use semantic caching in Redis, route simpler prompts to lighter models, and apply strict token budgets alongside asynchronous background queues.",
+      },
+      {
+        question: "Why use schema validation on AI-generated outputs?",
+        answer: "Schema validators guarantee that LLM responses strictly match expected JSON structures before downstream business logic or UI components consume them.",
+      },
+    ],
   },
   {
     id: "blog-5",
@@ -247,6 +297,16 @@ export const blogPosts: BlogPost[] = [
       conclusion:
         "Uncoupling your storefront provides the agility required to outpace competitors and capitalize swiftly on emerging market opportunities.",
     },
+    faqs: [
+      {
+        question: "When does headless commerce outperform standard Shopify themes?",
+        answer: "Headless storefronts shine when brands need custom interactive buying experiences, ultra-fast global page transitions, or multi-region content orchestration.",
+      },
+      {
+        question: "Does going headless break native checkout security?",
+        answer: "No. Modern architectures pair a fast Next.js presentation layer with Shopify's native hosted checkout and payment gateways to keep PCI compliance intact.",
+      },
+    ],
   },
 ];
 

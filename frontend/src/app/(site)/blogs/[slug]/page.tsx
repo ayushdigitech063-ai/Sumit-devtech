@@ -16,6 +16,46 @@ const getApiBase = () => {
   return "http://localhost:5000/api";
 };
 
+const mapApiBlogToPost = (b: any): BlogPost => ({
+  id: b._id,
+  slug: b.slug,
+  title: b.title,
+  excerpt: b.excerpt,
+  coverImage: b.coverImage || "/images/projects/case-thumb2.png",
+  category: b.category,
+  readTime: b.readTime || "5 min read",
+  publishedAt: new Date(b.createdAt).toLocaleDateString([], {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  }),
+  featured: b.featured,
+  author: {
+    name: b.authorName || "Sumit Kumar",
+    role: b.authorRole || "Lead Solutions Architect",
+    avatar: "/images/team/member-1.png",
+  },
+  tags: b.tags || ["Technology"],
+  content: {
+    introduction: b.excerpt,
+    sections: [
+      {
+        heading: "Overview",
+        paragraphs: [b.content],
+      },
+    ],
+    conclusion: "For customized architectural consultation, contact Sumit DevTech.",
+  },
+  faqs: Array.isArray(b.faqs)
+    ? b.faqs
+        .map((f: any) => ({
+          question: String(f?.question || "").trim(),
+          answer: String(f?.answer || "").trim(),
+        }))
+        .filter((f: { question: string; answer: string }) => f.question && f.answer)
+    : [],
+});
+
 async function getPost(slug: string): Promise<BlogPost | null> {
   try {
     const apiBase = getApiBase();
@@ -25,38 +65,7 @@ async function getPost(slug: string): Promise<BlogPost | null> {
     if (res && res.ok) {
       const result = await res.json().catch(() => null);
       if (result?.success && result.data) {
-        const b = result.data;
-        return {
-          id: b._id,
-          slug: b.slug,
-          title: b.title,
-          excerpt: b.excerpt,
-          coverImage: b.coverImage || "/images/projects/case-thumb2.png",
-          category: b.category,
-          readTime: b.readTime || "5 min read",
-          publishedAt: new Date(b.createdAt).toLocaleDateString([], {
-            month: "short",
-            day: "numeric",
-            year: "numeric",
-          }),
-          featured: b.featured,
-          author: {
-            name: b.authorName || "Sumit Kumar",
-            role: b.authorRole || "Lead Solutions Architect",
-            avatar: "/images/team/member-1.png",
-          },
-          tags: b.tags || ["Technology"],
-          content: {
-            introduction: b.excerpt,
-            sections: [
-              {
-                heading: "Overview",
-                paragraphs: [b.content],
-              },
-            ],
-            conclusion: "For customized architectural consultation, contact Sumit DevTech.",
-          },
-        };
+        return mapApiBlogToPost(result.data);
       }
     }
   } catch {
@@ -64,6 +73,26 @@ async function getPost(slug: string): Promise<BlogPost | null> {
   }
 
   return fallbackPosts.find((p) => p.slug === slug) || null;
+}
+
+async function getAllRelatedPosts(): Promise<BlogPost[]> {
+  try {
+    const apiBase = getApiBase();
+    const res = await fetch(`${apiBase}/blogs`, {
+      next: { revalidate: 60 },
+    }).catch(() => null);
+    if (res && res.ok) {
+      const result = await res.json().catch(() => null);
+      if (result?.success && Array.isArray(result.data) && result.data.length > 0) {
+        const dbPosts = result.data.map(mapApiBlogToPost);
+        const seen = new Set(dbPosts.map((p: BlogPost) => p.slug));
+        return [...dbPosts, ...fallbackPosts.filter((p) => !seen.has(p.slug))];
+      }
+    }
+  } catch {
+    // fallback to static posts
+  }
+  return fallbackPosts;
 }
 
 export function generateStaticParams() {
@@ -105,7 +134,10 @@ async function BlogDetailShell({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const post = await getPost(slug);
+  const [post, relatedPosts] = await Promise.all([
+    getPost(slug),
+    getAllRelatedPosts(),
+  ]);
 
   if (!post) notFound();
 
@@ -113,7 +145,7 @@ async function BlogDetailShell({
     <>
       <BlogDetailHero post={post} />
       <BlogDetailContent post={post} />
-      <RelatedBlogs currentSlug={slug} allPosts={fallbackPosts} />
+      <RelatedBlogs currentSlug={slug} allPosts={relatedPosts} />
     </>
   );
 }

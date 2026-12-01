@@ -1,5 +1,10 @@
 import { apiFetch } from "./api";
 
+export interface BlogFaqItem {
+  question: string;
+  answer: string;
+}
+
 export interface BlogItem {
   _id: string;
   title: string;
@@ -14,6 +19,7 @@ export interface BlogItem {
   featured: boolean;
   published: boolean;
   tags: string[];
+  faqs?: BlogFaqItem[];
   createdAt: string;
 }
 
