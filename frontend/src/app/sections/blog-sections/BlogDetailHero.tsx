@@ -30,7 +30,7 @@ export default function BlogDetailHero({ post }: { post: BlogPost }) {
   };
 
   return (
-    <section className="relative bg-white text-ink pt-32 sm:pt-36 md:pt-40 pb-4">
+    <section className="relative bg-white text-ink pt-44 sm:pt-48 md:pt-52 pb-4">
       <Container>
         <div className="mx-auto w-full max-w-[1280px]">
           {/* Top Breadcrumb + Back Link */}
