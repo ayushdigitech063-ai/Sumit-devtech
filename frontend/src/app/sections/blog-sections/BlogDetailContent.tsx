@@ -196,6 +196,17 @@ export default function BlogDetailContent({ post }: { post: BlogPost }) {
                 sizes="(max-width: 1024px) 100vw, 840px"
               />
             </div>
+
+            {/* Article Introduction / Overview Box */}
+            <div className="mt-8 rounded-3xl border border-orange-200/70 bg-gradient-to-br from-[#faf9f6] via-white to-orange-50/40 p-6 sm:p-7 shadow-2xs">
+              <div className="mb-2 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-orange-700">
+                <BookOpen size={14} className="text-accent" />
+                <span>Article Summary</span>
+              </div>
+              <p className="text-base sm:text-lg text-slate-800 font-medium leading-relaxed">
+                {post.content.introduction}
+              </p>
+            </div>
           </div>
 
           {/* Top-Right Sidebar */}
@@ -309,18 +320,7 @@ export default function BlogDetailContent({ post }: { post: BlogPost }) {
 
         {/* Full-Width Article Content Below Top 2-Column Section */}
         <article className="mx-auto w-full max-w-[1280px] mt-10">
-          {/* Article Introduction / Overview Box */}
-            <div className="rounded-3xl border border-orange-200/70 bg-gradient-to-br from-[#faf9f6] via-white to-orange-50/40 p-6 sm:p-7 mb-10 shadow-2xs">
-              <div className="mb-2 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-orange-700">
-                <BookOpen size={14} className="text-accent" />
-                <span>Article Summary</span>
-              </div>
-              <p className="text-base sm:text-lg text-slate-800 font-medium leading-relaxed">
-                {post.content.introduction}
-              </p>
-            </div>
-
-            {/* Article Sections */}
+          {/* Article Sections */}
             <div className="space-y-10">
               {post.content.sections.map((sec, idx) => {
                 const singleRichHtml =
