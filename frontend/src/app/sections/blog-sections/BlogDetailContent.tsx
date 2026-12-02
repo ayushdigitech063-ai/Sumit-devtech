@@ -171,7 +171,7 @@ export default function BlogDetailContent({ post }: { post: BlogPost }) {
           </aside>
 
           {/* Main Reading Column */}
-          <article className="min-w-0">
+          <article className="min-w-0 w-full overflow-x-clip">
             {/* Article Introduction / Overview Box */}
             <div className="rounded-3xl border border-orange-200/70 bg-gradient-to-br from-[#faf9f6] via-white to-orange-50/40 p-6 sm:p-7 mb-10 shadow-2xs">
               <div className="mb-2 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-orange-700">
@@ -401,7 +401,7 @@ export default function BlogDetailContent({ post }: { post: BlogPost }) {
           </article>
 
           {/* Sticky Right Sidebar */}
-          <aside className="space-y-6 lg:sticky lg:top-28">
+          <aside className="space-y-6 lg:sticky lg:top-28 relative z-10 w-full">
             {/* Quick Jump / Article Guide */}
             <div className="rounded-3xl border border-slate-200/90 bg-[#faf9f6] p-6 shadow-2xs">
               <div className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3">
