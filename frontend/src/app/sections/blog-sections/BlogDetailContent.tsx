@@ -293,7 +293,7 @@ export default function BlogDetailContent({ post }: { post: BlogPost }) {
             </div>
 
             {/* Cover Image */}
-            <div className="relative mb-8 aspect-[16/9] w-full rounded-2xl overflow-hidden border border-slate-200/80 bg-slate-100 shadow-md">
+            <div className="relative mb-8 aspect-[16/9] w-full lg:w-[calc(100%-380px)] rounded-2xl overflow-hidden border border-slate-200/80 bg-slate-100 shadow-md">
               <Image
                 src={post.coverImage}
                 alt={post.title}
