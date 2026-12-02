@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import {
   Quote,
@@ -10,10 +11,15 @@ import {
   HelpCircle,
   BookOpen,
   ArrowRight,
-  ArrowUp,
+  ChevronRight,
   Sparkles,
   ListChecks,
   ChevronDown,
+  Calendar,
+  Clock,
+  Tag,
+  Lightbulb,
+  List,
 } from "lucide-react";
 import Container from "@/app/ui/Container";
 import { BlogFaq, BlogPost } from "@/data/blog-data";
@@ -105,7 +111,7 @@ export default function BlogDetailContent({ post }: { post: BlogPost }) {
   };
 
   return (
-    <section className="py-12 md:py-16 bg-white">
+    <section className="pt-2 pb-14 md:pb-20 bg-white">
       {/* Top Reading Progress Bar */}
       <div
         aria-hidden="true"
@@ -124,54 +130,73 @@ export default function BlogDetailContent({ post }: { post: BlogPost }) {
       />
 
       <Container>
-        <div className="mx-auto w-full max-w-[1360px] grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_320px] xl:grid-cols-[200px_minmax(0,1fr)_320px] gap-8 xl:gap-10 items-start">
-          {/* Sticky Left Editorial Rail (Desktop XL+) */}
-          <aside className="hidden xl:block sticky top-28 space-y-4">
-            <div className="rounded-2xl border border-slate-200/90 bg-[#faf9f6] p-4 shadow-2xs">
-              <div className="flex items-center justify-between text-xs font-bold text-slate-600 mb-2">
-                <span>Reading</span>
-                <span className="text-accent">{Math.round(scrollProgress)}%</span>
-              </div>
-              <div className="h-1.5 w-full rounded-full bg-slate-200 overflow-hidden">
-                <div
-                  className="h-full rounded-full bg-brand transition-[width] duration-150"
-                  style={{ width: `${scrollProgress}%` }}
-                />
-              </div>
-              <div className="mt-3 text-[11px] font-medium text-slate-500">
-                {post.readTime}
-              </div>
-            </div>
-
-            <div className="rounded-2xl border border-slate-200/90 bg-white p-3 space-y-2 shadow-2xs">
-              <button
-                type="button"
-                onClick={handleShare}
-                className="w-full flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-orange-50 hover:text-accent transition-colors cursor-pointer"
-              >
-                {copied ? <Check size={14} className="text-emerald-600" /> : <Share2 size={14} />}
-                <span>{copied ? "Link Copied" : "Share Article"}</span>
-              </button>
-              <a
-                href="#blog-faq"
-                className="w-full flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-orange-50 hover:text-accent transition-colors"
-              >
-                <HelpCircle size={14} />
-                <span>Jump to FAQs</span>
-              </a>
-              <button
-                type="button"
-                onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-                className="w-full flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer"
-              >
-                <ArrowUp size={14} />
-                <span>Back to Top</span>
-              </button>
-            </div>
-          </aside>
-
+        <div className="mx-auto w-full max-w-[1280px] grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_340px] gap-10 items-start">
           {/* Main Reading Column */}
           <article className="min-w-0 w-full overflow-x-clip">
+            {/* Category Pill */}
+            <div className="mb-4 flex flex-wrap items-center gap-2.5">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-orange-200/80 bg-orange-50 px-3.5 py-1 text-xs font-bold text-orange-700">
+                <Tag size={12} className="text-accent" />
+                {post.category}
+              </span>
+              {post.featured && (
+                <span className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-xs font-bold text-amber-700">
+                  <Sparkles size={12} className="text-amber-500" />
+                  Featured Guide
+                </span>
+              )}
+            </div>
+
+            {/* Article Title */}
+            <h1 className="font-heading text-2xl sm:text-4xl lg:text-[42px] font-extrabold tracking-tight leading-[1.15] text-slate-900 mb-5">
+              {post.title}
+            </h1>
+
+            {/* Compact Meta Bar */}
+            <div className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200/80 bg-[#faf9f6] px-4 py-3 text-xs sm:text-sm text-slate-600">
+              <div className="flex items-center gap-3">
+                <div className="h-10 w-10 rounded-full bg-brand flex items-center justify-center font-bold text-sm text-white shadow-sm">
+                  {post.author.name.charAt(0)}
+                </div>
+                <div>
+                  <div className="font-bold text-slate-900 text-sm leading-tight">{post.author.name}</div>
+                  <div className="text-xs text-slate-500">{post.author.role}</div>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-3 text-xs font-semibold text-slate-600">
+                <span className="inline-flex items-center gap-1.5">
+                  <Calendar size={13} className="text-accent" /> {post.publishedAt}
+                </span>
+                <span className="text-slate-300">|</span>
+                <span className="inline-flex items-center gap-1.5">
+                  <Clock size={13} className="text-amber-500" /> {post.readTime}
+                </span>
+                <span className="text-slate-300">|</span>
+                <button
+                  type="button"
+                  onClick={handleShare}
+                  className="inline-flex items-center gap-1.5 text-slate-700 hover:text-accent transition-colors cursor-pointer"
+                >
+                  {copied ? <Check size={13} className="text-emerald-600" /> : <Share2 size={13} />}
+                  {copied ? "Copied" : "Share"}
+                </button>
+              </div>
+            </div>
+
+            {/* Cover Image */}
+            <div className="relative mb-8 aspect-[16/9] w-full rounded-2xl overflow-hidden border border-slate-200/80 bg-slate-100 shadow-md">
+              <Image
+                src={post.coverImage}
+                alt={post.title}
+                fill
+                unoptimized
+                className="object-cover"
+                priority
+                sizes="(max-width: 1024px) 100vw, 840px"
+              />
+            </div>
+
             {/* Article Introduction / Overview Box */}
             <div className="rounded-3xl border border-orange-200/70 bg-gradient-to-br from-[#faf9f6] via-white to-orange-50/40 p-6 sm:p-7 mb-10 shadow-2xs">
               <div className="mb-2 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-orange-700">
@@ -402,69 +427,108 @@ export default function BlogDetailContent({ post }: { post: BlogPost }) {
 
           {/* Sticky Right Sidebar */}
           <aside className="space-y-6 lg:sticky lg:top-28 relative z-10 w-full">
-            {/* Quick Jump / Article Guide */}
-            <div className="rounded-3xl border border-slate-200/90 bg-[#faf9f6] p-6 shadow-2xs">
-              <div className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3">
-                Inside This Article
+            {/* 1. About the Author Card */}
+            <div className="rounded-2xl border border-orange-200/80 bg-gradient-to-b from-orange-50/60 to-white p-5 shadow-2xs">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-orange-50 border border-orange-200/80 px-3 py-1 text-[11px] font-bold text-orange-700 mb-4">
+                <Sparkles size={11} className="text-accent" />
+                About the Author
+              </span>
+
+              <div className="flex items-center gap-3 mb-3">
+                <div className="h-12 w-12 rounded-full bg-brand flex items-center justify-center font-bold text-base text-white shadow-sm shrink-0">
+                  {post.author.name.charAt(0)}
+                </div>
+                <div>
+                  <div className="font-bold text-slate-900 text-sm">{post.author.name}</div>
+                  <div className="text-xs text-slate-500">{post.author.role}</div>
+                </div>
+              </div>
+
+              <p className="text-xs sm:text-sm text-slate-600 leading-relaxed mb-4">
+                {post.author.name} is a digital strategist with over 8 years of experience in web development and online marketing, helping businesses scale online.
+              </p>
+
+              <a
+                href="https://www.linkedin.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-brand hover:opacity-95 px-4 py-2.5 text-xs font-bold text-white shadow-sm transition"
+              >
+                <span>Follow on LinkedIn</span>
+                <ArrowRight size={13} />
+              </a>
+            </div>
+
+            {/* 2. Table of Contents Card */}
+            <div className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-2xs">
+              <div className="flex items-center gap-2 text-sm font-bold text-slate-900 mb-3.5">
+                <List size={16} className="text-accent" />
+                <span>Table of Contents</span>
               </div>
               <nav aria-label="Article sections" className="space-y-2">
                 {post.content.sections.map((sec, idx) => (
                   <a
                     key={idx}
                     href={`#section-${idx + 1}`}
-                    className="flex items-center justify-between gap-2 rounded-xl bg-white border border-slate-200/80 px-3.5 py-2.5 text-xs font-semibold text-slate-700 hover:border-accent/60 hover:text-accent transition-colors"
+                    className="flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-xs font-medium text-slate-700 hover:bg-orange-50/70 hover:text-accent transition-colors"
                   >
+                    <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-slate-100 text-[11px] font-bold text-slate-600">
+                      {idx + 1}
+                    </span>
                     <span className="truncate">{sec.heading}</span>
-                    <ArrowRight size={12} className="shrink-0 opacity-60" />
                   </a>
                 ))}
                 <a
                   href="#blog-faq"
-                  className="flex items-center justify-between gap-2 rounded-xl bg-orange-50 border border-orange-200/80 px-3.5 py-2.5 text-xs font-bold text-orange-700 hover:bg-orange-100/70 transition-colors"
+                  className="flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-xs font-semibold text-orange-700 bg-orange-50/60 hover:bg-orange-100/70 transition-colors"
                 >
-                  <span>Frequently Asked Questions ({faqs.length})</span>
-                  <HelpCircle size={13} className="shrink-0" />
+                  <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-orange-100 text-[11px] font-bold text-orange-700">
+                    {post.content.sections.length + 1}
+                  </span>
+                  <span>Frequently Asked Questions</span>
                 </a>
               </nav>
-
-              <button
-                type="button"
-                onClick={handleShare}
-                className="mt-4 w-full inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-bold text-slate-800 hover:border-accent hover:text-accent transition-colors cursor-pointer"
-              >
-                {copied ? <Check size={13} className="text-emerald-600" /> : <Share2 size={13} />}
-                {copied ? "Article Link Copied!" : "Copy Article Link"}
-              </button>
             </div>
 
-            {/* Consultation CTA Card */}
-            <div className="rounded-3xl border border-orange-200/90 bg-gradient-to-br from-orange-50 via-white to-amber-50/70 p-6 shadow-sm">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-white border border-orange-200 px-3 py-1 text-[11px] font-bold text-orange-700 mb-3">
-                <Sparkles size={12} className="text-accent" />
-                Expert Consultation
-              </span>
+            {/* 3. Ready to Build Your Website? CTA Card */}
+            <div className="rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50/90 via-blue-50/70 to-white p-5 shadow-sm">
               <h3 className="font-heading text-lg font-extrabold text-slate-900 leading-snug">
-                Need Help With {post.category}?
+                Ready to Build Your Website?
               </h3>
-              <p className="mt-2 text-xs sm:text-sm text-slate-600 leading-relaxed">
-                Talk directly with Sumit DevTech&apos;s engineers for a tailored roadmap, timeline, and transparent quote.
+              <p className="mt-1.5 text-xs sm:text-sm text-slate-600 leading-relaxed">
+                Get a professional {post.category.toLowerCase()} solution that grows your business.
               </p>
 
-              <div className="mt-5 space-y-2.5">
+              <div className="mt-4 space-y-2">
                 <button
                   type="button"
                   onClick={handleOpenQuote}
-                  className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-brand hover:opacity-95 px-4 py-3 text-xs font-bold text-white shadow-md shadow-orange-500/20 transition cursor-pointer"
+                  className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-brand hover:opacity-95 px-4 py-2.5 text-xs font-bold text-white shadow-md shadow-orange-500/20 transition cursor-pointer"
                 >
-                  <span>Schedule Free Consultation</span>
+                  <span>Contact Us</span>
                   <ArrowRight size={14} />
                 </button>
-                <Link
-                  href="/services"
-                  className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-bold text-slate-700 hover:border-accent hover:text-accent transition-colors"
-                >
-                  Explore Our Services
-                </Link>
+              </div>
+            </div>
+
+            {/* 4. Compact FAQ Quick Links Card */}
+            <div className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-2xs">
+              <div className="flex items-center gap-2 text-sm font-bold text-slate-900 mb-3">
+                <HelpCircle size={16} className="text-accent" />
+                <span>Frequently Asked Questions</span>
+              </div>
+              <div className="space-y-2">
+                {faqs.slice(0, 3).map((faq, idx) => (
+                  <a
+                    key={idx}
+                    href="#blog-faq"
+                    onClick={() => setOpenFaqIndex(idx)}
+                    className="flex items-center justify-between gap-2 rounded-xl border border-slate-100 bg-[#faf9f6] px-3 py-2.5 text-xs font-medium text-slate-700 hover:border-orange-200 hover:text-accent transition-colors"
+                  >
+                    <span className="line-clamp-2">{faq.question}</span>
+                    <ChevronRight size={14} className="shrink-0 text-slate-400" />
+                  </a>
+                ))}
               </div>
             </div>
           </aside>
