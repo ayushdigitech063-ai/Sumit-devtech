@@ -426,7 +426,7 @@ export default function BlogDetailContent({ post }: { post: BlogPost }) {
           </article>
 
           {/* Sticky Right Sidebar */}
-          <aside className="space-y-6 lg:sticky lg:top-28 relative z-10 w-full">
+          <aside className="space-y-5 lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto lg:pr-1 relative z-10 w-full">
             {/* 1. About the Author Card */}
             <div className="rounded-2xl border border-orange-200/80 bg-gradient-to-b from-orange-50/60 to-white p-5 shadow-2xs">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-orange-50 border border-orange-200/80 px-3 py-1 text-[11px] font-bold text-orange-700 mb-4">
