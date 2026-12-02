@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   Quote,
@@ -10,6 +10,7 @@ import {
   HelpCircle,
   BookOpen,
   ArrowRight,
+  ArrowUp,
   Sparkles,
   ListChecks,
   ChevronDown,
@@ -53,6 +54,25 @@ function buildDefaultBlogFaqs(post: BlogPost): BlogFaq[] {
 export default function BlogDetailContent({ post }: { post: BlogPost }) {
   const [copied, setCopied] = useState(false);
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(null);
+  const [scrollProgress, setScrollProgress] = useState(0);
+
+  useEffect(() => {
+    const updateProgress = () => {
+      const scrollTop = window.scrollY;
+      const docHeight =
+        document.documentElement.scrollHeight - window.innerHeight;
+      if (docHeight <= 0) {
+        setScrollProgress(0);
+        return;
+      }
+      const progress = Math.min(100, Math.max(0, (scrollTop / docHeight) * 100));
+      setScrollProgress(progress);
+    };
+
+    updateProgress();
+    window.addEventListener("scroll", updateProgress, { passive: true });
+    return () => window.removeEventListener("scroll", updateProgress);
+  }, []);
 
   const faqs: BlogFaq[] =
     post.faqs && post.faqs.length > 0 ? post.faqs : buildDefaultBlogFaqs(post);
@@ -86,6 +106,17 @@ export default function BlogDetailContent({ post }: { post: BlogPost }) {
 
   return (
     <section className="py-12 md:py-16 bg-white">
+      {/* Top Reading Progress Bar */}
+      <div
+        aria-hidden="true"
+        className="fixed top-0 left-0 right-0 z-50 h-1 bg-transparent pointer-events-none"
+      >
+        <div
+          className="h-full bg-gradient-to-r from-orange-500 via-amber-500 to-orange-600 transition-[width] duration-150 ease-out"
+          style={{ width: `${scrollProgress}%` }}
+        />
+      </div>
+
       {/* Structured FAQ JSON-LD for Google Rich Results */}
       <script
         type="application/ld+json"
@@ -93,7 +124,52 @@ export default function BlogDetailContent({ post }: { post: BlogPost }) {
       />
 
       <Container>
-        <div className="mx-auto w-full max-w-[1140px] grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_320px] gap-10 xl:gap-12 items-start">
+        <div className="mx-auto w-full max-w-[1360px] grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_320px] xl:grid-cols-[200px_minmax(0,1fr)_320px] gap-8 xl:gap-10 items-start">
+          {/* Sticky Left Editorial Rail (Desktop XL+) */}
+          <aside className="hidden xl:block sticky top-28 space-y-4">
+            <div className="rounded-2xl border border-slate-200/90 bg-[#faf9f6] p-4 shadow-2xs">
+              <div className="flex items-center justify-between text-xs font-bold text-slate-600 mb-2">
+                <span>Reading</span>
+                <span className="text-accent">{Math.round(scrollProgress)}%</span>
+              </div>
+              <div className="h-1.5 w-full rounded-full bg-slate-200 overflow-hidden">
+                <div
+                  className="h-full rounded-full bg-brand transition-[width] duration-150"
+                  style={{ width: `${scrollProgress}%` }}
+                />
+              </div>
+              <div className="mt-3 text-[11px] font-medium text-slate-500">
+                {post.readTime}
+              </div>
+            </div>
+
+            <div className="rounded-2xl border border-slate-200/90 bg-white p-3 space-y-2 shadow-2xs">
+              <button
+                type="button"
+                onClick={handleShare}
+                className="w-full flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-orange-50 hover:text-accent transition-colors cursor-pointer"
+              >
+                {copied ? <Check size={14} className="text-emerald-600" /> : <Share2 size={14} />}
+                <span>{copied ? "Link Copied" : "Share Article"}</span>
+              </button>
+              <a
+                href="#blog-faq"
+                className="w-full flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-orange-50 hover:text-accent transition-colors"
+              >
+                <HelpCircle size={14} />
+                <span>Jump to FAQs</span>
+              </a>
+              <button
+                type="button"
+                onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+                className="w-full flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer"
+              >
+                <ArrowUp size={14} />
+                <span>Back to Top</span>
+              </button>
+            </div>
+          </aside>
+
           {/* Main Reading Column */}
           <article className="min-w-0">
             {/* Article Introduction / Overview Box */}
