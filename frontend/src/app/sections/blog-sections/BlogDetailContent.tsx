@@ -275,157 +275,9 @@ export default function BlogDetailContent({ post }: { post: BlogPost }) {
                 );
               })}
             </div>
-
-            {/* Conclusion & Author Note */}
-            <div className="mt-12 rounded-3xl border border-line bg-[#faf9f6] p-6 sm:p-8">
-              <div className="inline-flex items-center gap-1.5 rounded-full bg-white border border-line px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-orange-700 mb-3">
-                <Sparkles size={12} className="text-accent" />
-                Final Perspective
-              </div>
-              <p className="text-base text-slate-700 leading-relaxed">{post.content.conclusion}</p>
-
-              <div className="mt-6 pt-5 border-t border-slate-200/80 flex flex-wrap items-center justify-between gap-4">
-                <div className="flex items-center gap-3">
-                  <div className="h-11 w-11 rounded-full bg-brand flex items-center justify-center font-bold text-sm text-white shadow-sm">
-                    {post.author.name.charAt(0)}
-                  </div>
-                  <div>
-                    <div className="text-sm font-bold text-slate-900">Written by {post.author.name}</div>
-                    <div className="text-xs text-slate-500">{post.author.role} • Sumit DevTech</div>
-                  </div>
-                </div>
-
-                <Link
-                  href="/contact"
-                  className="inline-flex items-center gap-1.5 text-xs font-bold text-accent hover:underline"
-                >
-                  Discuss This Topic <ArrowRight size={13} />
-                </Link>
-              </div>
-            </div>
-
-            {/* Dedicated Blog FAQ Section — H2 heading, H3 questions, Paragraph answers */}
-            <section
-              id="blog-faq"
-              aria-labelledby="blog-faq-heading"
-              className="mt-12 scroll-mt-32 rounded-3xl border border-slate-200/90 bg-gradient-to-b from-[#faf9f6] via-white to-white p-6 sm:p-9 shadow-sm"
-            >
-              <div className="mb-7">
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-orange-200 bg-orange-50 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-orange-700 mb-3">
-                  <HelpCircle size={13} className="text-accent" />
-                  Questions &amp; Answers
-                </span>
-
-                <h2
-                  id="blog-faq-heading"
-                  className="font-heading text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900"
-                >
-                  Frequently Asked <span className="text-accent">Questions</span>
-                </h2>
-              </div>
-
-              <div className="space-y-3">
-                {faqs.map((faq, idx) => {
-                  const isOpen = openFaqIndex === idx;
-                  const answerId = `blog-faq-answer-${idx}`;
-                  const buttonId = `blog-faq-trigger-${idx}`;
-
-                  return (
-                    <div
-                      key={idx}
-                      className={`group overflow-hidden rounded-2xl border transition-all duration-200 ${
-                        isOpen
-                          ? "border-orange-300 bg-white shadow-md shadow-orange-500/5"
-                          : "border-slate-200/90 bg-white hover:border-orange-200 shadow-2xs"
-                      }`}
-                    >
-                      <button
-                        type="button"
-                        id={buttonId}
-                        aria-expanded={isOpen}
-                        aria-controls={answerId}
-                        onClick={() => setOpenFaqIndex(isOpen ? null : idx)}
-                        className="flex w-full items-center justify-between gap-4 p-5 sm:p-6 text-left cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-                      >
-                        <div className="flex items-start sm:items-center gap-3.5 min-w-0">
-                          <span
-                            className={`mt-0.5 sm:mt-0 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border text-xs font-extrabold transition-colors ${
-                              isOpen
-                                ? "bg-brand border-transparent text-white"
-                                : "bg-orange-50 border-orange-200 text-orange-700"
-                            }`}
-                          >
-                            {String(idx + 1).padStart(2, "0")}
-                          </span>
-                          <h3
-                            className={`font-heading text-base sm:text-lg font-bold leading-snug transition-colors m-0 ${
-                              isOpen
-                                ? "text-orange-700"
-                                : "text-slate-900 group-hover:text-orange-700"
-                            }`}
-                          >
-                            {faq.question}
-                          </h3>
-                        </div>
-
-                        <ChevronDown
-                          size={20}
-                          className={`shrink-0 transition-transform duration-300 ${
-                            isOpen ? "rotate-180 text-accent" : "text-slate-400 group-hover:text-accent"
-                          }`}
-                        />
-                      </button>
-
-                      <div
-                        id={answerId}
-                        role="region"
-                        aria-labelledby={buttonId}
-                        className={`grid transition-all duration-300 ease-out ${
-                          isOpen ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
-                        }`}
-                      >
-                        <div className="overflow-hidden">
-                          <div className="border-t border-slate-100 px-5 sm:px-6 pb-5 sm:pb-6 pt-4 sm:pl-[62px]">
-                            <p className="text-sm sm:text-[15.5px] text-slate-600 leading-relaxed m-0">
-                              {faq.answer}
-                            </p>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </section>
-
-            {/* Tags & Share */}
-            <div className="mt-10 pt-8 border-t border-line flex flex-wrap items-center justify-between gap-4">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">Tags:</span>
-                {post.tags.map((tag) => (
-                  <span
-                    key={tag}
-                    className="rounded-full bg-slate-50 border border-slate-200 px-3 py-1 text-xs font-semibold text-slate-600"
-                  >
-                    #{tag}
-                  </span>
-                ))}
-              </div>
-
-              <div className="flex items-center gap-3">
-                <button
-                  type="button"
-                  onClick={handleShare}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-800 hover:border-accent hover:text-accent transition-colors cursor-pointer"
-                >
-                  {copied ? <Check size={13} className="text-emerald-600" /> : <Share2 size={13} />}
-                  {copied ? "Link Copied!" : "Share Article"}
-                </button>
-              </div>
-            </div>
           </article>
 
-          {/* Sticky Right Sidebar */}
+          {/* Right Sidebar */}
           <aside className="space-y-5 lg:sticky lg:top-24 relative z-10 w-full">
             {/* 1. About the Author Card */}
             <div className="rounded-2xl border border-orange-200/80 bg-gradient-to-b from-orange-50/60 to-white p-5 shadow-2xs">
@@ -532,6 +384,157 @@ export default function BlogDetailContent({ post }: { post: BlogPost }) {
               </div>
             </div>
           </aside>
+        </div>
+
+        {/* Full-Width Bottom Flow (Spans full 1280px width below the 2-column section) */}
+        <div className="mx-auto w-full max-w-[1280px]">
+          {/* Conclusion & Author Note */}
+          <div className="mt-12 rounded-3xl border border-line bg-[#faf9f6] p-6 sm:p-8">
+            <div className="inline-flex items-center gap-1.5 rounded-full bg-white border border-line px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-orange-700 mb-3">
+              <Sparkles size={12} className="text-accent" />
+              Final Perspective
+            </div>
+            <p className="text-base text-slate-700 leading-relaxed">{post.content.conclusion}</p>
+
+            <div className="mt-6 pt-5 border-t border-slate-200/80 flex flex-wrap items-center justify-between gap-4">
+              <div className="flex items-center gap-3">
+                <div className="h-11 w-11 rounded-full bg-brand flex items-center justify-center font-bold text-sm text-white shadow-sm">
+                  {post.author.name.charAt(0)}
+                </div>
+                <div>
+                  <div className="text-sm font-bold text-slate-900">Written by {post.author.name}</div>
+                  <div className="text-xs text-slate-500">{post.author.role} • Sumit DevTech</div>
+                </div>
+              </div>
+
+              <Link
+                href="/contact"
+                className="inline-flex items-center gap-1.5 text-xs font-bold text-accent hover:underline"
+              >
+                Discuss This Topic <ArrowRight size={13} />
+              </Link>
+            </div>
+          </div>
+
+          {/* Dedicated Blog FAQ Section — Full Width */}
+          <section
+            id="blog-faq"
+            aria-labelledby="blog-faq-heading"
+            className="mt-10 scroll-mt-32 rounded-3xl border border-slate-200/90 bg-gradient-to-b from-[#faf9f6] via-white to-white p-6 sm:p-9 shadow-sm"
+          >
+            <div className="mb-7">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-orange-200 bg-orange-50 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-orange-700 mb-3">
+                <HelpCircle size={13} className="text-accent" />
+                Questions &amp; Answers
+              </span>
+
+              <h2
+                id="blog-faq-heading"
+                className="font-heading text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900"
+              >
+                Frequently Asked <span className="text-accent">Questions</span>
+              </h2>
+            </div>
+
+            <div className="space-y-3">
+              {faqs.map((faq, idx) => {
+                const isOpen = openFaqIndex === idx;
+                const answerId = `blog-faq-answer-${idx}`;
+                const buttonId = `blog-faq-trigger-${idx}`;
+
+                return (
+                  <div
+                    key={idx}
+                    className={`group overflow-hidden rounded-2xl border transition-all duration-200 ${
+                      isOpen
+                        ? "border-orange-300 bg-white shadow-md shadow-orange-500/5"
+                        : "border-slate-200/90 bg-white hover:border-orange-200 shadow-2xs"
+                    }`}
+                  >
+                    <button
+                      type="button"
+                      id={buttonId}
+                      aria-expanded={isOpen}
+                      aria-controls={answerId}
+                      onClick={() => setOpenFaqIndex(isOpen ? null : idx)}
+                      className="flex w-full items-center justify-between gap-4 p-5 sm:p-6 text-left cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                    >
+                      <div className="flex items-start sm:items-center gap-3.5 min-w-0">
+                        <span
+                          className={`mt-0.5 sm:mt-0 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border text-xs font-extrabold transition-colors ${
+                            isOpen
+                              ? "bg-brand border-transparent text-white"
+                              : "bg-orange-50 border-orange-200 text-orange-700"
+                          }`}
+                        >
+                          {String(idx + 1).padStart(2, "0")}
+                        </span>
+                        <h3
+                          className={`font-heading text-base sm:text-lg font-bold leading-snug transition-colors m-0 ${
+                            isOpen
+                              ? "text-orange-700"
+                              : "text-slate-900 group-hover:text-orange-700"
+                          }`}
+                        >
+                          {faq.question}
+                        </h3>
+                      </div>
+
+                      <ChevronDown
+                        size={20}
+                        className={`shrink-0 transition-transform duration-300 ${
+                          isOpen ? "rotate-180 text-accent" : "text-slate-400 group-hover:text-accent"
+                        }`}
+                      />
+                    </button>
+
+                    <div
+                      id={answerId}
+                      role="region"
+                      aria-labelledby={buttonId}
+                      className={`grid transition-all duration-300 ease-out ${
+                        isOpen ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
+                      }`}
+                    >
+                      <div className="overflow-hidden">
+                        <div className="border-t border-slate-100 px-5 sm:px-6 pb-5 sm:pb-6 pt-4 sm:pl-[62px]">
+                          <p className="text-sm sm:text-[15.5px] text-slate-600 leading-relaxed m-0">
+                            {faq.answer}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+
+          {/* Tags & Share */}
+          <div className="mt-10 pt-8 border-t border-line flex flex-wrap items-center justify-between gap-4">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">Tags:</span>
+              {post.tags.map((tag) => (
+                <span
+                  key={tag}
+                  className="rounded-full bg-slate-50 border border-slate-200 px-3 py-1 text-xs font-semibold text-slate-600"
+                >
+                  #{tag}
+                </span>
+              ))}
+            </div>
+
+            <div className="flex items-center gap-3">
+              <button
+                type="button"
+                onClick={handleShare}
+                className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-800 hover:border-accent hover:text-accent transition-colors cursor-pointer"
+              >
+                {copied ? <Check size={13} className="text-emerald-600" /> : <Share2 size={13} />}
+                {copied ? "Link Copied!" : "Share Article"}
+              </button>
+            </div>
+          </div>
         </div>
       </Container>
     </section>
