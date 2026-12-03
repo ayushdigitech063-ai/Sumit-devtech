@@ -6,13 +6,22 @@ import { usePathname } from "next/navigation";
 import { X, ChevronDown, ChevronRight, Sparkles } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { adminNav } from "@/config/admin-navigation";
+import { useAdminSession } from "./AdminSession";
 
 type Props = { open: boolean; onClose: () => void };
 
 export default function AdminSidebar({ open, onClose }: Props) {
   const pathname = usePathname();
+  const { user } = useAdminSession();
   const [openMenus, setOpenMenus] = useState<Record<string, boolean>>({
     "Dynamic Services": true,
+  });
+
+  const visibleNav = adminNav.filter((item) => {
+    if (user.role === "admin") return true;
+    if (item.superAdminOnly) return false;
+    if (!item.permissionKey) return false;
+    return (user.permissions || []).includes(item.permissionKey);
   });
 
   const toggleSubmenu = (label: string) => {
@@ -66,7 +75,7 @@ export default function AdminSidebar({ open, onClose }: Props) {
         </div>
 
         <nav aria-label="Admin" className="flex flex-col gap-1.5 flex-1 overflow-y-auto pr-1">
-          {adminNav.map((item) => {
+          {visibleNav.map((item) => {
             const Icon = item.icon;
 
             // If item has children (dropdown like Dynamic Services)

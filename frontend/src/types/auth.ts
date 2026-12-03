@@ -3,5 +3,6 @@ export type AdminUser = {
   name: string;
   email: string;
   role: "admin" | "editor";
+  permissions?: string[];
 };
 
