@@ -1,3 +1,19 @@
+export interface ServiceMenuItem {
+  label: string;
+  desc: string;
+  href: string;
+}
+
+export interface ServiceMenuCategory {
+  title: string;
+  items: ServiceMenuItem[];
+}
+
+export interface SubNavbarLink {
+  label: string;
+  href: string;
+}
+
 export interface SiteSettingsData {
   _id?: string;
   phone1Number: string;
@@ -7,6 +23,8 @@ export interface SiteSettingsData {
   availabilityText: string;
   companyEmail?: string;
   whatsappNumber?: string;
+  serviceMenu?: ServiceMenuCategory[];
+  subNavbarLinks?: SubNavbarLink[];
 }
 
 const getApiBase = () => {

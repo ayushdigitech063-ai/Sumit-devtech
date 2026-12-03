@@ -16,8 +16,18 @@ import {
   Fingerprint,
   PhoneCall,
   Save,
+  Plus,
+  Trash2,
+  Menu,
 } from "lucide-react";
-import { fetchPublicSettings, updateSiteSettings, SiteSettingsData } from "@/lib/settings-api";
+import {
+  fetchPublicSettings,
+  updateSiteSettings,
+  SiteSettingsData,
+  ServiceMenuCategory,
+  SubNavbarLink,
+} from "@/lib/settings-api";
+import { serviceMenu as defaultServiceMenu } from "@/config/navigations";
 
 export default function SettingsAdminPage() {
   const [profile, setProfile] = useState<{ id: string; name: string; email: string; role: string } | null>(null);
@@ -52,11 +62,35 @@ export default function SettingsAdminPage() {
   const [headerError, setHeaderError] = useState<string | null>(null);
   const [isHeaderPending, startHeaderTransition] = useTransition();
 
+  // Navbar & Mega Menu State
+  const [subNavbarLinks, setSubNavbarLinks] = useState<SubNavbarLink[]>([
+    { label: "Website Design", href: "/services/website-design" },
+    { label: "React & Next.js", href: "/services/reactjs-website-development" },
+    { label: "WordPress", href: "/services/wordpress-website-development" },
+    { label: "Shopify Store", href: "/services/shopify-website-development" },
+    { label: "E-Commerce", href: "/services/ecommerce-website-development" },
+    { label: "SEO Services", href: "/services/seo-services" },
+    { label: "Digital Marketing", href: "/services/digital-marketing-services" },
+    { label: "Support & Maintenance", href: "/services/website-maintenance" },
+  ]);
+  const [serviceMenuState, setServiceMenuState] = useState<ServiceMenuCategory[]>(defaultServiceMenu);
+  const [navSuccess, setNavSuccess] = useState<string | null>(null);
+  const [navError, setNavError] = useState<string | null>(null);
+  const [isNavPending, startNavTransition] = useTransition();
+
   const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api";
 
   useEffect(() => {
     fetchPublicSettings().then((data) => {
-      if (data) setHeaderSettings(data);
+      if (data) {
+        setHeaderSettings(data);
+        if (data.subNavbarLinks && data.subNavbarLinks.length > 0) {
+          setSubNavbarLinks(data.subNavbarLinks);
+        }
+        if (data.serviceMenu && data.serviceMenu.length > 0) {
+          setServiceMenuState(data.serviceMenu);
+        }
+      }
     });
 
     fetch(`${API_BASE}/auth/me`, { credentials: "include" })
@@ -565,6 +599,248 @@ export default function SettingsAdminPage() {
             <p className="text-xs text-blue-800/80 leading-relaxed">
               Always use a strong alphanumeric password with at least one symbol for administrative security. Session tokens expire every 7 days.
             </p>
+          </div>
+        </div>
+      </div>
+
+      {/* Dynamic Navbar & Services Mega Menu Editor */}
+      <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div className="p-6 border-b border-slate-100 flex flex-wrap items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-orange-50 text-orange-600 flex items-center justify-center">
+              <Menu className="w-5 h-5" />
+            </div>
+            <div>
+              <h2 className="text-base font-bold text-slate-900">Dynamic Navbar &amp; Services Mega Menu</h2>
+              <p className="text-xs text-slate-500">
+                Manage the bottom sub-navbar strip links and the 4-column Services Mega Menu categories &amp; items.
+              </p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            disabled={isNavPending}
+            onClick={() => {
+              setNavSuccess(null);
+              setNavError(null);
+              startNavTransition(async () => {
+                const res = await updateSiteSettings({
+                  subNavbarLinks,
+                  serviceMenu: serviceMenuState,
+                });
+                if (res.success) {
+                  setNavSuccess("Navbar & Mega Menu updated successfully!");
+                } else {
+                  setNavError(res.message || "Failed to update Navbar & Mega Menu.");
+                }
+              });
+            }}
+            className="inline-flex items-center gap-2 rounded-xl bg-orange-600 hover:bg-orange-700 text-white px-4 py-2.5 text-xs font-bold shadow-sm transition cursor-pointer disabled:opacity-60"
+          >
+            <Save className="w-4 h-4" />
+            <span>{isNavPending ? "Saving..." : "Save Navbar & Menu"}</span>
+          </button>
+        </div>
+
+        <div className="p-6 space-y-8">
+          {navSuccess && (
+            <div className="flex items-center gap-2 rounded-xl bg-emerald-50 border border-emerald-200 px-4 py-3 text-xs font-semibold text-emerald-700">
+              <CheckCircle2 className="w-4 h-4 shrink-0" />
+              <span>{navSuccess}</span>
+            </div>
+          )}
+          {navError && (
+            <div className="flex items-center gap-2 rounded-xl bg-red-50 border border-red-200 px-4 py-3 text-xs font-semibold text-red-700">
+              <AlertCircle className="w-4 h-4 shrink-0" />
+              <span>{navError}</span>
+            </div>
+          )}
+
+          {/* 1. Sub-Navbar Links */}
+          <div>
+            <div className="flex items-center justify-between mb-3">
+              <h3 className="text-sm font-bold text-slate-800">Sub-Navbar Quick Links (Bottom Strip)</h3>
+              <button
+                type="button"
+                onClick={() =>
+                  setSubNavbarLinks((prev) => [...prev, { label: "New Link", href: "/services" }])
+                }
+                className="inline-flex items-center gap-1 rounded-lg bg-slate-100 hover:bg-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 cursor-pointer"
+              >
+                <Plus className="w-3.5 h-3.5" /> Add Link
+              </button>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              {subNavbarLinks.map((item, idx) => (
+                <div key={idx} className="flex items-center gap-2 rounded-xl border border-slate-200 p-2.5 bg-slate-50/50">
+                  <input
+                    type="text"
+                    value={item.label}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setSubNavbarLinks((prev) =>
+                        prev.map((row, i) => (i === idx ? { ...row, label: val } : row))
+                      );
+                    }}
+                    placeholder="Label (e.g. E-Commerce)"
+                    className="w-1/2 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-800"
+                  />
+                  <input
+                    type="text"
+                    value={item.href}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setSubNavbarLinks((prev) =>
+                        prev.map((row, i) => (i === idx ? { ...row, href: val } : row))
+                      );
+                    }}
+                    placeholder="/services/..."
+                    className="w-1/2 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-600"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setSubNavbarLinks((prev) => prev.filter((_, i) => i !== idx))}
+                    className="p-1.5 text-red-500 hover:bg-red-50 rounded-lg cursor-pointer"
+                    title="Remove link"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* 2. Services Mega Menu Categories */}
+          <div>
+            <div className="flex items-center justify-between mb-3">
+              <h3 className="text-sm font-bold text-slate-800">Services Mega Menu Categories</h3>
+              <button
+                type="button"
+                onClick={() =>
+                  setServiceMenuState((prev) => [
+                    ...prev,
+                    { title: "NEW CATEGORY", items: [{ label: "New Service", desc: "Short description", href: "/services" }] },
+                  ])
+                }
+                className="inline-flex items-center gap-1 rounded-lg bg-slate-100 hover:bg-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 cursor-pointer"
+              >
+                <Plus className="w-3.5 h-3.5" /> Add Category
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 xl:grid-cols-2 gap-5">
+              {serviceMenuState.map((cat, catIdx) => (
+                <div key={catIdx} className="rounded-2xl border border-slate-200 p-4 bg-slate-50/40 space-y-3">
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="text"
+                      value={cat.title}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        setServiceMenuState((prev) =>
+                          prev.map((c, i) => (i === catIdx ? { ...c, title: val } : c))
+                        );
+                      }}
+                      placeholder="Category Title (e.g. WEB DESIGNING)"
+                      className="flex-1 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold uppercase text-orange-700"
+                    />
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setServiceMenuState((prev) =>
+                          prev.map((c, i) =>
+                            i === catIdx
+                              ? { ...c, items: [...c.items, { label: "New Service", desc: "Description", href: "/services" }] }
+                              : c
+                          )
+                        )
+                      }
+                      className="inline-flex items-center gap-1 rounded-lg bg-orange-50 hover:bg-orange-100 px-2.5 py-1.5 text-[11px] font-semibold text-orange-700 cursor-pointer"
+                    >
+                      <Plus className="w-3 h-3" /> Item
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setServiceMenuState((prev) => prev.filter((_, i) => i !== catIdx))}
+                      className="p-1.5 text-red-500 hover:bg-red-50 rounded-lg cursor-pointer"
+                      title="Remove category"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
+
+                  <div className="space-y-2">
+                    {cat.items.map((item, itemIdx) => (
+                      <div key={itemIdx} className="grid grid-cols-1 sm:grid-cols-[1fr_1fr_1fr_auto] gap-2 items-center bg-white p-2 rounded-xl border border-slate-200/80">
+                        <input
+                          type="text"
+                          value={item.label}
+                          onChange={(e) => {
+                            const val = e.target.value;
+                            setServiceMenuState((prev) =>
+                              prev.map((c, i) =>
+                                i === catIdx
+                                  ? { ...c, items: c.items.map((it, j) => (j === itemIdx ? { ...it, label: val } : it)) }
+                                  : c
+                              )
+                            );
+                          }}
+                          placeholder="Label"
+                          className="rounded-lg border border-slate-200 px-2 py-1 text-xs text-slate-800"
+                        />
+                        <input
+                          type="text"
+                          value={item.desc}
+                          onChange={(e) => {
+                            const val = e.target.value;
+                            setServiceMenuState((prev) =>
+                              prev.map((c, i) =>
+                                i === catIdx
+                                  ? { ...c, items: c.items.map((it, j) => (j === itemIdx ? { ...it, desc: val } : it)) }
+                                  : c
+                              )
+                            );
+                          }}
+                          placeholder="Description"
+                          className="rounded-lg border border-slate-200 px-2 py-1 text-xs text-slate-600"
+                        />
+                        <input
+                          type="text"
+                          value={item.href}
+                          onChange={(e) => {
+                            const val = e.target.value;
+                            setServiceMenuState((prev) =>
+                              prev.map((c, i) =>
+                                i === catIdx
+                                  ? { ...c, items: c.items.map((it, j) => (j === itemIdx ? { ...it, href: val } : it)) }
+                                  : c
+                              )
+                            );
+                          }}
+                          placeholder="/services/..."
+                          className="rounded-lg border border-slate-200 px-2 py-1 text-xs text-slate-600"
+                        />
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setServiceMenuState((prev) =>
+                              prev.map((c, i) =>
+                                i === catIdx ? { ...c, items: c.items.filter((_, j) => j !== itemIdx) } : c
+                              )
+                            )
+                          }
+                          className="p-1 text-red-500 hover:bg-red-50 rounded-lg cursor-pointer"
+                          title="Remove item"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       </div>

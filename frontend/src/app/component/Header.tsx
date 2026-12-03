@@ -18,6 +18,27 @@ export default function Header() {
     availabilityText: "Available Mon - Sat (9am - 8pm IST)",
   });
 
+  const defaultSubNavbarLinks = [
+    { label: "Website Design", href: "/services/website-design" },
+    { label: "React & Next.js", href: "/services/reactjs-website-development" },
+    { label: "WordPress", href: "/services/wordpress-website-development" },
+    { label: "Shopify Store", href: "/services/shopify-website-development" },
+    { label: "E-Commerce", href: "/services/ecommerce-website-development" },
+    { label: "SEO Services", href: "/services/seo-services" },
+    { label: "Digital Marketing", href: "/services/digital-marketing-services" },
+    { label: "Support & Maintenance", href: "/services/website-maintenance" },
+  ];
+
+  const activeServiceMenu =
+    settings.serviceMenu && settings.serviceMenu.length > 0
+      ? settings.serviceMenu
+      : serviceMenu;
+
+  const activeSubNavbarLinks =
+    settings.subNavbarLinks && settings.subNavbarLinks.length > 0
+      ? settings.subNavbarLinks
+      : defaultSubNavbarLinks;
+
   useEffect(() => {
     fetchPublicSettings().then((data) => {
       if (data) setSettings(data);
@@ -90,7 +111,7 @@ export default function Header() {
                   <div className="invisible absolute -left-48 top-full z-50 w-[780px] pt-3 opacity-0 transition-all duration-200 group-hover:visible group-hover:opacity-100">
                     <div className="rounded-2xl border border-white/15 bg-[#0b162c]/98 p-6 shadow-2xl backdrop-blur-2xl">
                       <div className="grid grid-cols-4 gap-6">
-                        {serviceMenu.map((cat) => (
+                        {activeServiceMenu.map((cat) => (
                           <div key={cat.title}>
                             <p className="mb-3 font-heading text-xs font-bold uppercase tracking-wider text-accent">
                               {cat.title}
@@ -179,68 +200,19 @@ export default function Header() {
         <div className="border-t border-white/10 bg-[#0a1222]/95 py-1.5 px-3 sm:px-4 text-[11px] sm:text-xs font-medium text-white/80 overflow-x-auto no-scrollbar scroll-smooth">
           <div className="mx-auto flex max-w-7xl items-center justify-between min-w-max gap-3 sm:gap-4">
             <div className="flex items-center gap-2 sm:gap-3 flex-nowrap">
-              <Link
-                href="/services/website-design"
-                className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 sm:px-3 sm:py-1 text-white hover:bg-white/10 hover:text-accent transition duration-150 whitespace-nowrap"
-              >
-                <span>Website Design</span>
-              </Link>
-              <span className="text-white/30">•</span>
-
-              <Link
-                href="/services/reactjs-website-development"
-                className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 sm:px-3 sm:py-1 text-white hover:bg-white/10 hover:text-accent transition duration-150 whitespace-nowrap"
-              >
-                <span>React &amp; Next.js</span>
-              </Link>
-              <span className="text-white/30">•</span>
-
-              <Link
-                href="/services/wordpress-website-development"
-                className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 sm:px-3 sm:py-1 text-white hover:bg-white/10 hover:text-accent transition duration-150 whitespace-nowrap"
-              >
-                <span>WordPress</span>
-              </Link>
-              <span className="text-white/30">•</span>
-
-              <Link
-                href="/services/shopify-website-development"
-                className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 sm:px-3 sm:py-1 text-white hover:bg-white/10 hover:text-accent transition duration-150 whitespace-nowrap"
-              >
-                <span>Shopify Store</span>
-              </Link>
-              <span className="text-white/30">•</span>
-
-              <Link
-                href="/services/ecommerce-website-development"
-                className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 sm:px-3 sm:py-1 text-white hover:bg-white/10 hover:text-accent transition duration-150 whitespace-nowrap"
-              >
-                <span>E-Commerce</span>
-              </Link>
-              <span className="text-white/30">•</span>
-
-              <Link
-                href="/services/seo-services"
-                className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 sm:px-3 sm:py-1 text-white hover:bg-white/10 hover:text-accent transition duration-150 whitespace-nowrap"
-              >
-                <span>SEO Services</span>
-              </Link>
-              <span className="text-white/30">•</span>
-
-              <Link
-                href="/services/digital-marketing-services"
-                className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 sm:px-3 sm:py-1 text-white hover:bg-white/10 hover:text-accent transition duration-150 whitespace-nowrap"
-              >
-                <span>Digital Marketing</span>
-              </Link>
-              <span className="text-white/30">•</span>
-
-              <Link
-                href="/services/website-maintenance"
-                className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 sm:px-3 sm:py-1 text-white hover:bg-white/10 hover:text-accent transition duration-150 whitespace-nowrap"
-              >
-                <span>Support &amp; Maintenance</span>
-              </Link>
+              {activeSubNavbarLinks.map((item, idx) => (
+                <div key={`${item.label}-${idx}`} className="flex items-center gap-2 sm:gap-3">
+                  <Link
+                    href={item.href}
+                    className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 sm:px-3 sm:py-1 text-white hover:bg-white/10 hover:text-accent transition duration-150 whitespace-nowrap"
+                  >
+                    <span>{item.label}</span>
+                  </Link>
+                  {idx < activeSubNavbarLinks.length - 1 && (
+                    <span className="text-white/30">•</span>
+                  )}
+                </div>
+              ))}
             </div>
 
             <Link

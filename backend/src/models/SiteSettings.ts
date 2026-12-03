@@ -1,5 +1,21 @@
 import mongoose, { Document, Schema } from "mongoose";
 
+export interface IServiceMenuItem {
+  label: string;
+  desc: string;
+  href: string;
+}
+
+export interface IServiceMenuCategory {
+  title: string;
+  items: IServiceMenuItem[];
+}
+
+export interface ISubNavbarLink {
+  label: string;
+  href: string;
+}
+
 export interface ISiteSettings extends Document {
   phone1Number: string;
   phone1Label: string;
@@ -8,6 +24,8 @@ export interface ISiteSettings extends Document {
   availabilityText: string;
   companyEmail?: string;
   whatsappNumber?: string;
+  serviceMenu?: IServiceMenuCategory[];
+  subNavbarLinks?: ISubNavbarLink[];
   updatedAt: Date;
 }
 
@@ -20,6 +38,30 @@ const SiteSettingsSchema = new Schema<ISiteSettings>(
     availabilityText: { type: String, default: "Available Mon - Sat (9am - 8pm IST)", trim: true },
     companyEmail: { type: String, default: "info@websitedevelopmentcompany4u.com", trim: true },
     whatsappNumber: { type: String, default: "+919461560344", trim: true },
+    serviceMenu: {
+      type: [
+        {
+          title: { type: String, required: true, trim: true },
+          items: [
+            {
+              label: { type: String, required: true, trim: true },
+              desc: { type: String, default: "", trim: true },
+              href: { type: String, required: true, trim: true },
+            },
+          ],
+        },
+      ],
+      default: undefined,
+    },
+    subNavbarLinks: {
+      type: [
+        {
+          label: { type: String, required: true, trim: true },
+          href: { type: String, required: true, trim: true },
+        },
+      ],
+      default: undefined,
+    },
   },
   { timestamps: true }
 );
