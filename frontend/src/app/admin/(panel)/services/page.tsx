@@ -57,7 +57,7 @@ export default function AdminServicesListPage() {
     const result = await deleteService(svc._id);
     if (result.success) {
       notify.success(`"${svc.title}" deleted.`);
-      loadServices();
+      setServices((prev) => prev.filter((item) => item._id !== svc._id));
     } else {
       notify.error(result.message || "Failed to delete.");
     }
