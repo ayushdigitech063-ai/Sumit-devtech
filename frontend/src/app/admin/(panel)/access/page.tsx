@@ -250,12 +250,13 @@ export default function TeamAccessPage() {
         </div>
       )}
 
-      {/* Add / Edit Form */}
+      {/* Add / Edit Modal */}
       {showForm && (
-        <form
-          onSubmit={handleSubmit}
-          className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm space-y-5"
-        >
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4">
+          <form
+            onSubmit={handleSubmit}
+            className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl space-y-5"
+          >
           <div className="flex items-center justify-between border-b border-slate-100 pb-3">
             <h2 className="text-base font-bold text-slate-900">
               {editingId ? "Edit Team Member" : "Add New Team Member"}
@@ -380,7 +381,8 @@ export default function TeamAccessPage() {
               </button>
             </div>
           </div>
-        </form>
+          </form>
+        </div>
       )}
 
       {/* Team List */}

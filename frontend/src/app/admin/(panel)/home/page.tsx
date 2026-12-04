@@ -18,8 +18,10 @@ import {
   ExternalLink,
   Loader2,
   Cpu,
+  Menu,
 } from "lucide-react";
 import HomeImageUploader from "./HomeImageUploader";
+import NavbarMegaMenuManager from "./NavbarMegaMenuManager";
 import {
   fetchHomeHero,
   updateHomeHero,
@@ -63,7 +65,8 @@ type TabId =
   | "impact"
   | "industries"
   | "faqs"
-  | "headings";
+  | "headings"
+  | "navbar";
 
 const TABS: { id: TabId; label: string; icon: any }[] = [
   { id: "hero", label: "Hero & Stats", icon: Sparkles },
@@ -74,6 +77,7 @@ const TABS: { id: TabId; label: string; icon: any }[] = [
   { id: "industries", label: "Industries & Tech", icon: Building2 },
   { id: "faqs", label: "FAQs & Side Image", icon: HelpCircle },
   { id: "headings", label: "All Section Titles", icon: LayoutGrid },
+  { id: "navbar", label: "Navbar & Mega Menu", icon: Menu },
 ];
 
 const DEFAULT_HERO: HeroBannerData = {
@@ -1764,6 +1768,8 @@ export default function AdminHomePage() {
           </div>
         </form>
       )}
+
+      {activeTab === "navbar" && <NavbarMegaMenuManager />}
     </div>
   );
 }
